@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-02T12:21:27.806610-05:00",
+  "generatedAt": "2026-12-02T12:32:07.735707-05:00",
   "courses": [
     {
       "id": "miami-lakes",
@@ -55,9 +55,6 @@
           "date": "2026-12-06",
           "slots": [
             {
-              "time": "1:08 PM"
-            },
-            {
               "time": "1:16 PM"
             }
           ]
@@ -73,78 +70,11 @@
         },
         {
           "date": "2026-12-05",
-          "slots": [
-            {
-              "time": "12:48 PM",
-              "holes": 18,
-              "isNew": true
-            }
-          ]
+          "slots": []
         },
         {
           "date": "2026-12-06",
-          "slots": [
-            {
-              "time": "9:48 AM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "9:57 AM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "11:45 AM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "12:03 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "12:12 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "12:21 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "12:30 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "12:39 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "12:48 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "12:57 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "1:06 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "1:15 PM",
-              "holes": 18,
-              "isNew": true
-            }
-          ]
+          "slots": []
         }
       ]
     },
@@ -184,19 +114,12 @@
           "date": "2026-12-05",
           "slots": [
             {
-              "time": "8:39 AM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
               "time": "8:48 AM",
-              "holes": 18,
-              "isNew": true
+              "holes": 18
             },
             {
               "time": "8:57 AM",
-              "holes": 18,
-              "isNew": true
+              "holes": 18
             },
             {
               "time": "12:42 PM",
