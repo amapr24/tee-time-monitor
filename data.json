@@ -1,17 +1,13 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-07T09:51:15.163351-05:00",
+  "generatedAt": "2026-12-07T10:01:15.401456-05:00",
   "courses": [
     {
       "id": "miami-lakes",
       "days": [
         {
           "date": "2026-12-11",
-          "slots": [
-            {
-              "time": "1:20 PM"
-            }
-          ]
+          "slots": []
         },
         {
           "date": "2026-12-12",
@@ -37,11 +33,7 @@
       "days": [
         {
           "date": "2026-12-11",
-          "slots": [
-            {
-              "time": "1:16 PM"
-            }
-          ]
+          "slots": []
         },
         {
           "date": "2026-12-12",
@@ -54,42 +46,11 @@
       "days": [
         {
           "date": "2026-12-11",
-          "slots": [
-            {
-              "time": "10:51 AM",
-              "holes": 18
-            },
-            {
-              "time": "11:09 AM",
-              "holes": 18
-            },
-            {
-              "time": "11:18 AM",
-              "holes": 18
-            },
-            {
-              "time": "11:27 AM",
-              "holes": 18
-            },
-            {
-              "time": "11:54 AM",
-              "holes": 18
-            },
-            {
-              "time": "1:15 PM",
-              "holes": 18
-            }
-          ]
+          "slots": []
         },
         {
           "date": "2026-12-12",
-          "slots": [
-            {
-              "time": "11:11 AM",
-              "holes": 18,
-              "isNew": true
-            }
-          ]
+          "slots": []
         }
       ]
     },
@@ -102,20 +63,12 @@
             {
               "time": "11:39 AM",
               "holes": 18
-            },
-            {
-              "time": "1:18 PM",
-              "holes": 18
             }
           ]
         },
         {
           "date": "2026-12-12",
           "slots": [
-            {
-              "time": "11:30 AM",
-              "holes": 18
-            },
             {
               "time": "11:39 AM",
               "holes": 18
