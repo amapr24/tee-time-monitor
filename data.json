@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-09T10:21:03.666618-05:00",
+  "generatedAt": "2026-12-09T10:31:13.092066-05:00",
   "courses": [
     {
       "id": "miami-lakes",
@@ -102,8 +102,7 @@
           "slots": [
             {
               "time": "11:09 AM",
-              "holes": 18,
-              "isNew": true
+              "holes": 18
             }
           ]
         },
