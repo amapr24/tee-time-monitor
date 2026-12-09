@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-09T10:50:54.098596-05:00",
+  "generatedAt": "2026-12-09T11:01:09.527101-05:00",
   "courses": [
     {
       "id": "miami-lakes",
@@ -9,8 +9,7 @@
           "date": "2026-12-11",
           "slots": [
             {
-              "time": "12:50 PM",
-              "isNew": true
+              "time": "12:50 PM"
             }
           ]
         },
@@ -22,8 +21,7 @@
           "date": "2026-12-13",
           "slots": [
             {
-              "time": "1:10 PM",
-              "isNew": true
+              "time": "1:10 PM"
             }
           ]
         }
@@ -44,24 +42,19 @@
           "date": "2026-12-13",
           "slots": [
             {
-              "time": "12:20 PM",
-              "isNew": true
+              "time": "12:20 PM"
             },
             {
-              "time": "12:28 PM",
-              "isNew": true
+              "time": "12:28 PM"
             },
             {
-              "time": "1:00 PM",
-              "isNew": true
+              "time": "1:00 PM"
             },
             {
-              "time": "1:08 PM",
-              "isNew": true
+              "time": "1:08 PM"
             },
             {
-              "time": "1:16 PM",
-              "isNew": true
+              "time": "1:16 PM"
             }
           ]
         }
@@ -74,12 +67,10 @@
           "date": "2026-12-11",
           "slots": [
             {
-              "time": "12:20 PM",
-              "isNew": true
+              "time": "12:20 PM"
             },
             {
-              "time": "12:36 PM",
-              "isNew": true
+              "time": "12:36 PM"
             }
           ]
         },
@@ -91,16 +82,17 @@
           "date": "2026-12-13",
           "slots": [
             {
-              "time": "1:00 PM",
+              "time": "11:08 AM",
               "isNew": true
             },
             {
-              "time": "1:08 PM",
-              "isNew": true
+              "time": "1:00 PM"
             },
             {
-              "time": "1:16 PM",
-              "isNew": true
+              "time": "1:08 PM"
+            },
+            {
+              "time": "1:16 PM"
             }
           ]
         }
@@ -114,6 +106,10 @@
           "slots": [
             {
               "time": "11:09 AM",
+              "holes": 18
+            },
+            {
+              "time": "1:06 PM",
               "holes": 18,
               "isNew": true
             }
@@ -128,43 +124,35 @@
           "slots": [
             {
               "time": "11:52 AM",
-              "holes": 18,
-              "isNew": true
+              "holes": 18
             },
             {
               "time": "12:10 PM",
-              "holes": 18,
-              "isNew": true
+              "holes": 18
             },
             {
               "time": "12:28 PM",
-              "holes": 18,
-              "isNew": true
+              "holes": 18
             },
             {
               "time": "12:37 PM",
-              "holes": 18,
-              "isNew": true
+              "holes": 18
             },
             {
               "time": "12:46 PM",
-              "holes": 18,
-              "isNew": true
+              "holes": 18
             },
             {
               "time": "12:55 PM",
-              "holes": 18,
-              "isNew": true
+              "holes": 18
             },
             {
               "time": "1:04 PM",
-              "holes": 18,
-              "isNew": true
+              "holes": 18
             },
             {
               "time": "1:13 PM",
-              "holes": 18,
-              "isNew": true
+              "holes": 18
             }
           ]
         }
