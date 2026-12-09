@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-08T23:51:05.108431-05:00",
+  "generatedAt": "2026-12-09T00:01:40.025847-05:00",
   "courses": [
     {
       "id": "miami-lakes",
@@ -58,7 +58,12 @@
       "days": [
         {
           "date": "2026-12-11",
-          "slots": []
+          "slots": [
+            {
+              "time": "9:00 AM",
+              "isNew": true
+            }
+          ]
         },
         {
           "date": "2026-12-12",
@@ -67,6 +72,10 @@
         {
           "date": "2026-12-13",
           "slots": [
+            {
+              "time": "1:00 PM",
+              "isNew": true
+            },
             {
               "time": "1:08 PM"
             },
@@ -90,58 +99,7 @@
         },
         {
           "date": "2026-12-13",
-          "slots": [
-            {
-              "time": "11:25 AM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "11:34 AM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "11:52 AM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "12:10 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "12:28 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "12:37 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "12:46 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "12:55 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "1:04 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "1:13 PM",
-              "holes": 18,
-              "isNew": true
-            }
-          ]
+          "slots": []
         }
       ]
     },
