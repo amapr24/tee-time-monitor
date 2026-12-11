@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-11T09:31:20.592470-05:00",
+  "generatedAt": "2026-12-11T09:42:05.262422-05:00",
   "courses": [
     {
       "id": "miami-lakes",
@@ -34,8 +34,7 @@
           "date": "2026-12-13",
           "slots": [
             {
-              "time": "11:40 AM",
-              "isNew": true
+              "time": "11:40 AM"
             }
           ]
         }
@@ -56,20 +55,13 @@
           "date": "2026-12-13",
           "slots": [
             {
-              "time": "10:12 AM",
-              "isNew": true
+              "time": "1:00 PM"
             },
             {
-              "time": "1:00 PM",
-              "isNew": true
+              "time": "1:08 PM"
             },
             {
-              "time": "1:08 PM",
-              "isNew": true
-            },
-            {
-              "time": "1:16 PM",
-              "isNew": true
+              "time": "1:16 PM"
             }
           ]
         }
@@ -80,13 +72,7 @@
       "days": [
         {
           "date": "2026-12-11",
-          "slots": [
-            {
-              "time": "12:39 PM",
-              "holes": 18,
-              "isNew": true
-            }
-          ]
+          "slots": []
         },
         {
           "date": "2026-12-12",
@@ -94,23 +80,7 @@
         },
         {
           "date": "2026-12-13",
-          "slots": [
-            {
-              "time": "12:55 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "1:04 PM",
-              "holes": 18,
-              "isNew": true
-            },
-            {
-              "time": "1:13 PM",
-              "holes": 18,
-              "isNew": true
-            }
-          ]
+          "slots": []
         }
       ]
     },
