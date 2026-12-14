@@ -1,39 +1,17 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-14T08:41:35.272844-05:00",
+  "generatedAt": "2026-12-14T08:51:13.770747-05:00",
   "courses": [
     {
       "id": "miami-lakes",
       "days": [
         {
           "date": "2026-12-18",
-          "slots": [
-            {
-              "time": "1:20 PM",
-              "isNew": true
-            }
-          ]
+          "slots": []
         },
         {
           "date": "2026-12-19",
-          "slots": [
-            {
-              "time": "12:40 PM",
-              "isNew": true
-            },
-            {
-              "time": "1:00 PM",
-              "isNew": true
-            },
-            {
-              "time": "1:10 PM",
-              "isNew": true
-            },
-            {
-              "time": "1:20 PM",
-              "isNew": true
-            }
-          ]
+          "slots": []
         }
       ]
     },
@@ -42,57 +20,11 @@
       "days": [
         {
           "date": "2026-12-18",
-          "slots": [
-            {
-              "time": "1:08 PM",
-              "isNew": true
-            },
-            {
-              "time": "1:16 PM",
-              "isNew": true
-            }
-          ]
+          "slots": []
         },
         {
           "date": "2026-12-19",
-          "slots": [
-            {
-              "time": "12:12 PM",
-              "isNew": true
-            },
-            {
-              "time": "12:20 PM",
-              "isNew": true
-            },
-            {
-              "time": "12:28 PM",
-              "isNew": true
-            },
-            {
-              "time": "12:36 PM",
-              "isNew": true
-            },
-            {
-              "time": "12:44 PM",
-              "isNew": true
-            },
-            {
-              "time": "12:52 PM",
-              "isNew": true
-            },
-            {
-              "time": "1:00 PM",
-              "isNew": true
-            },
-            {
-              "time": "1:08 PM",
-              "isNew": true
-            },
-            {
-              "time": "1:16 PM",
-              "isNew": true
-            }
-          ]
+          "slots": []
         }
       ]
     },
@@ -101,29 +33,11 @@
       "days": [
         {
           "date": "2026-12-18",
-          "slots": [
-            {
-              "time": "10:28 AM",
-              "isNew": true
-            },
-            {
-              "time": "10:36 AM",
-              "isNew": true
-            },
-            {
-              "time": "1:16 PM",
-              "isNew": true
-            }
-          ]
+          "slots": []
         },
         {
           "date": "2026-12-19",
-          "slots": [
-            {
-              "time": "1:16 PM",
-              "isNew": true
-            }
-          ]
+          "slots": []
         }
       ]
     },
@@ -192,10 +106,6 @@
             },
             {
               "time": "12:24 PM",
-              "holes": 18
-            },
-            {
-              "time": "1:09 PM",
               "holes": 18
             }
           ]
