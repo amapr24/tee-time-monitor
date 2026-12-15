@@ -81,6 +81,7 @@
     .new-badge { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font-size: 0.5rem; background: var(--gold); color: #000; padding: 1px 4px; border-radius: 2px; }
     @keyframes pulse-new { 0%, 100% { box-shadow: 0 0 0 2px var(--gold); } 50% { box-shadow: 0 0 0 5px rgba(255,183,3,0.4); } }
     .no-slots { font-size: 0.7rem; color: var(--text-sub); font-style: italic; text-align: center; padding: 5px 0; }
+    .stale-badge { font-size: 0.6rem; font-weight: 800; color: #92400e; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 4px; padding: 1px 5px; text-transform: uppercase; letter-spacing: 0.03em; }
     .empty-state { text-align: center; padding: 40px 20px; color: var(--text-sub); font-size: 0.9rem; font-weight: 600; max-width: 600px; margin: 0 auto 40px auto; }
     #theme-toggle { position: fixed; bottom: 15px; right: 15px; width: 44px; height: 44px; border-radius: 50%; background: var(--brand-green); color: var(--gold); border: none; cursor: pointer; z-index: 100; box-shadow: 0 4px 6px rgba(0,0,0,0.2); transition: background 0.3s; }
     @media (max-width: 480px) { html { font-size: 115%; } main { grid-template-columns: 1fr; padding: 8px; } h1 { font-size: 2.2rem; } .slots { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); } }
@@ -92,7 +93,7 @@
     <div class="sunset-box">☀️ SUNSET: 5:33 PM</div>
     <div class="header-status">
       <div style="margin-bottom:4px"><b>Automatically checked every 10–15 minutes</b></div>
-      <div>Last updated: <span id="time-ago">just now</span> (<span id="last-ts">12:21 PM ET, Tue Dec 15</span>)</div>
+      <div>Last updated: <span id="time-ago">just now</span> (<span id="last-ts">12:33 PM ET, Tue Dec 15</span>)</div>
     </div>
   </header>
   <div class="legend" id="time-filter-bar" aria-label="Time filters">
@@ -122,7 +123,7 @@
         </div>
         <div class="course-links">
           <a class="course-link" href="tel:+13058208088" title="Call Miami Lakes: (305) 820-8088" aria-label="Call Miami Lakes at (305) 820-8088"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
-          <a class="course-link" href="https://www.chronogolf.com/club/miami-lakes-golf-club?date=2026-12-15&step=teetimes&holes=&coursesIds=&deals=false&groupSize=0" target="_blank" rel="noopener noreferrer" title="Book tee times at Miami Lakes" aria-label="Book tee times at Miami Lakes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></a>
+          <a class="course-link" href="https://www.chronogolf.com/club/19744/widget?medium=widget&source=club" target="_blank" rel="noopener noreferrer" title="Book tee times at Miami Lakes" aria-label="Book tee times at Miami Lakes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></a>
         </div>
       </div>
       <div class="card-body">
@@ -131,7 +132,8 @@
           <div class="day-row" data-day="Friday">
             <div class="day-row-header">
               <span class="day-label">Fri 18</span>
-              <a class="book-btn" href="https://www.chronogolf.com/club/miami-lakes-golf-club?date=2026-12-18&step=teetimes&holes=18&coursesIds=&deals=false&groupSize=4" target="_blank">Book</a>
+              
+              <a class="book-btn" href="https://www.chronogolf.com/club/19744/widget?medium=widget&source=club#?date=2026-12-18&course_id=27983&nb_holes=18&affiliation_type_ids=146911,146911,146911,146911" target="_blank">Book</a>
             </div>
             
               <div class="no-slots">No times available</div>
@@ -141,7 +143,8 @@
           <div class="day-row" data-day="Saturday">
             <div class="day-row-header">
               <span class="day-label">Sat 19</span>
-              <a class="book-btn" href="https://www.chronogolf.com/club/miami-lakes-golf-club?date=2026-12-19&step=teetimes&holes=18&coursesIds=&deals=false&groupSize=4" target="_blank">Book</a>
+              
+              <a class="book-btn" href="https://www.chronogolf.com/club/19744/widget?medium=widget&source=club#?date=2026-12-19&course_id=27983&nb_holes=18&affiliation_type_ids=146911,146911,146911,146911" target="_blank">Book</a>
             </div>
             
               <div class="no-slots">No times available</div>
@@ -151,7 +154,8 @@
           <div class="day-row" data-day="Sunday">
             <div class="day-row-header">
               <span class="day-label">Sun 20</span>
-              <a class="book-btn" href="https://www.chronogolf.com/club/miami-lakes-golf-club?date=2026-12-20&step=teetimes&holes=18&coursesIds=&deals=false&groupSize=4" target="_blank">Book</a>
+              
+              <a class="book-btn" href="https://www.chronogolf.com/club/19744/widget?medium=widget&source=club#?date=2026-12-20&course_id=27983&nb_holes=18&affiliation_type_ids=146911,146911,146911,146911" target="_blank">Book</a>
             </div>
             
               <ul class="slots">
@@ -187,7 +191,7 @@
         </div>
         <div class="course-links">
           <a class="course-link" href="tel:+13055323350" title="Call Miami Beach: (305) 532-3350" aria-label="Call Miami Beach at (305) 532-3350"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
-          <a class="course-link" href="https://www.chronogolf.com/club/miami-beach-golf-club?date=2026-12-15&step=teetimes&holes=&coursesIds=&deals=false&groupSize=0" target="_blank" rel="noopener noreferrer" title="Book tee times at Miami Beach" aria-label="Book tee times at Miami Beach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></a>
+          <a class="course-link" href="https://www.chronogolf.com/club/4135/widget?medium=widget&source=club" target="_blank" rel="noopener noreferrer" title="Book tee times at Miami Beach" aria-label="Book tee times at Miami Beach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></a>
         </div>
       </div>
       <div class="card-body">
@@ -196,7 +200,8 @@
           <div class="day-row" data-day="Friday">
             <div class="day-row-header">
               <span class="day-label">Fri 18</span>
-              <a class="book-btn" href="https://www.chronogolf.com/club/miami-beach-golf-club?date=2026-12-18&step=teetimes&holes=18&coursesIds=&deals=false&groupSize=4" target="_blank">Book</a>
+              
+              <a class="book-btn" href="https://www.chronogolf.com/club/4135/widget?medium=widget&source=club#?date=2026-12-18&course_id=4795&nb_holes=18&affiliation_type_ids=98167,98167,98167,98167" target="_blank">Book</a>
             </div>
             
               <ul class="slots">
@@ -213,7 +218,8 @@
           <div class="day-row" data-day="Saturday">
             <div class="day-row-header">
               <span class="day-label">Sat 19</span>
-              <a class="book-btn" href="https://www.chronogolf.com/club/miami-beach-golf-club?date=2026-12-19&step=teetimes&holes=18&coursesIds=&deals=false&groupSize=4" target="_blank">Book</a>
+              
+              <a class="book-btn" href="https://www.chronogolf.com/club/4135/widget?medium=widget&source=club#?date=2026-12-19&course_id=4795&nb_holes=18&affiliation_type_ids=98167,98167,98167,98167" target="_blank">Book</a>
             </div>
             
               <ul class="slots">
@@ -260,7 +266,8 @@
           <div class="day-row" data-day="Sunday">
             <div class="day-row-header">
               <span class="day-label">Sun 20</span>
-              <a class="book-btn" href="https://www.chronogolf.com/club/miami-beach-golf-club?date=2026-12-20&step=teetimes&holes=18&coursesIds=&deals=false&groupSize=4" target="_blank">Book</a>
+              
+              <a class="book-btn" href="https://www.chronogolf.com/club/4135/widget?medium=widget&source=club#?date=2026-12-20&course_id=4795&nb_holes=18&affiliation_type_ids=98167,98167,98167,98167" target="_blank">Book</a>
             </div>
             
               <ul class="slots">
@@ -356,7 +363,7 @@
         </div>
         <div class="course-links">
           <a class="course-link" href="tel:+13058686502" title="Call Normandy Shores: (305) 868-6502" aria-label="Call Normandy Shores at (305) 868-6502"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
-          <a class="course-link" href="https://www.chronogolf.com/club/normandy-shores-golf-course?date=2026-12-15&step=teetimes&holes=&coursesIds=&deals=false&groupSize=0" target="_blank" rel="noopener noreferrer" title="Book tee times at Normandy Shores" aria-label="Book tee times at Normandy Shores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></a>
+          <a class="course-link" href="https://www.chronogolf.com/club/4163/widget?medium=widget&source=club" target="_blank" rel="noopener noreferrer" title="Book tee times at Normandy Shores" aria-label="Book tee times at Normandy Shores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></a>
         </div>
       </div>
       <div class="card-body">
@@ -365,7 +372,8 @@
           <div class="day-row" data-day="Friday">
             <div class="day-row-header">
               <span class="day-label">Fri 18</span>
-              <a class="book-btn" href="https://www.chronogolf.com/club/normandy-shores-golf-course?date=2026-12-18&step=teetimes&holes=18&coursesIds=&deals=false&groupSize=4" target="_blank">Book</a>
+              
+              <a class="book-btn" href="https://www.chronogolf.com/club/4163/widget?medium=widget&source=club#?date=2026-12-18&course_id=4835&nb_holes=18&affiliation_type_ids=98168,98168,98168,98168" target="_blank">Book</a>
             </div>
             
               <ul class="slots">
@@ -382,7 +390,8 @@
           <div class="day-row" data-day="Saturday">
             <div class="day-row-header">
               <span class="day-label">Sat 19</span>
-              <a class="book-btn" href="https://www.chronogolf.com/club/normandy-shores-golf-course?date=2026-12-19&step=teetimes&holes=18&coursesIds=&deals=false&groupSize=4" target="_blank">Book</a>
+              
+              <a class="book-btn" href="https://www.chronogolf.com/club/4163/widget?medium=widget&source=club#?date=2026-12-19&course_id=4835&nb_holes=18&affiliation_type_ids=98168,98168,98168,98168" target="_blank">Book</a>
             </div>
             
               <div class="no-slots">No times available</div>
@@ -392,7 +401,8 @@
           <div class="day-row" data-day="Sunday">
             <div class="day-row-header">
               <span class="day-label">Sun 20</span>
-              <a class="book-btn" href="https://www.chronogolf.com/club/normandy-shores-golf-course?date=2026-12-20&step=teetimes&holes=18&coursesIds=&deals=false&groupSize=4" target="_blank">Book</a>
+              
+              <a class="book-btn" href="https://www.chronogolf.com/club/4163/widget?medium=widget&source=club#?date=2026-12-20&course_id=4835&nb_holes=18&affiliation_type_ids=98168,98168,98168,98168" target="_blank">Book</a>
             </div>
             
               <ul class="slots">
@@ -482,6 +492,7 @@
           <div class="day-row" data-day="Friday">
             <div class="day-row-header">
               <span class="day-label">Fri 18</span>
+              
               <a class="book-btn" href="https://www.chronogolf.com/club/19871/widget?medium=widget&source=club#?date=2026-12-18&course_id=28341&nb_holes=18&affiliation_type_ids=153007,153007,153007,153007" target="_blank">Book</a>
             </div>
             
@@ -509,6 +520,7 @@
           <div class="day-row" data-day="Saturday">
             <div class="day-row-header">
               <span class="day-label">Sat 19</span>
+              
               <a class="book-btn" href="https://www.chronogolf.com/club/19871/widget?medium=widget&source=club#?date=2026-12-19&course_id=28341&nb_holes=18&affiliation_type_ids=153007,153007,153007,153007" target="_blank">Book</a>
             </div>
             
@@ -519,6 +531,7 @@
           <div class="day-row" data-day="Sunday">
             <div class="day-row-header">
               <span class="day-label">Sun 20</span>
+              
               <a class="book-btn" href="https://www.chronogolf.com/club/19871/widget?medium=widget&source=club#?date=2026-12-20&course_id=28341&nb_holes=18&affiliation_type_ids=153007,153007,153007,153007" target="_blank">Book</a>
             </div>
             
@@ -614,6 +627,7 @@
           <div class="day-row" data-day="Friday">
             <div class="day-row-header">
               <span class="day-label">Fri 18</span>
+              <span class="stale-badge">Stale · unknown</span>
               <a class="book-btn" href="https://parks.plantation.org/webtrac/web/search.html?module=GR&display=Detail" target="_blank">Book</a>
             </div>
             
@@ -656,6 +670,7 @@
           <div class="day-row" data-day="Saturday">
             <div class="day-row-header">
               <span class="day-label">Sat 19</span>
+              <span class="stale-badge">Stale · unknown</span>
               <a class="book-btn" href="https://parks.plantation.org/webtrac/web/search.html?module=GR&display=Detail" target="_blank">Book</a>
             </div>
             
@@ -718,6 +733,7 @@
           <div class="day-row" data-day="Sunday">
             <div class="day-row-header">
               <span class="day-label">Sun 20</span>
+              <span class="stale-badge">Stale · unknown</span>
               <a class="book-btn" href="https://parks.plantation.org/webtrac/web/search.html?module=GR&display=Detail" target="_blank">Book</a>
             </div>
             
@@ -810,7 +826,7 @@
   <div id="empty-state-msg" style="display:none" class="empty-state">Select at least one day and time range to see available times.</div>
   <button id="theme-toggle">🌙</button>
   <script>
-    const updateTs = 1797355273;
+    const updateTs = 1797355983;
     function updateTime() {
       const diff = Math.floor(Date.now() / 1000) - updateTs;
       const mins = Math.floor(diff / 60);

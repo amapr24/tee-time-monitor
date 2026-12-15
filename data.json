@@ -1,28 +1,33 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T12:21:13.806218-05:00",
+  "generatedAt": "2026-12-15T12:33:03.039354-05:00",
   "courses": [
     {
       "id": "miami-lakes",
       "days": [
         {
           "date": "2026-12-18",
-          "slots": []
+          "slots": [],
+          "fetchedAt": "2026-12-15T12:30:28.135773-05:00"
         },
         {
           "date": "2026-12-19",
-          "slots": []
+          "slots": [],
+          "fetchedAt": "2026-12-15T12:30:32.930236-05:00"
         },
         {
           "date": "2026-12-20",
           "slots": [
             {
-              "time": "1:10 PM"
+              "time": "1:10 PM",
+              "holes": 18
             },
             {
-              "time": "1:20 PM"
+              "time": "1:20 PM",
+              "holes": 18
             }
-          ]
+          ],
+          "fetchedAt": "2026-12-15T12:30:36.984068-05:00"
         }
       ]
     },
@@ -33,82 +38,107 @@
           "date": "2026-12-18",
           "slots": [
             {
-              "time": "9:24 AM"
+              "time": "9:24 AM",
+              "holes": 18
             }
-          ]
+          ],
+          "fetchedAt": "2026-12-15T12:30:27.640851-05:00"
         },
         {
           "date": "2026-12-19",
           "slots": [
             {
-              "time": "12:28 PM"
+              "time": "12:28 PM",
+              "holes": 18
             },
             {
-              "time": "12:36 PM"
+              "time": "12:36 PM",
+              "holes": 18
             },
             {
-              "time": "12:44 PM"
+              "time": "12:44 PM",
+              "holes": 18
             },
             {
-              "time": "12:52 PM"
+              "time": "12:52 PM",
+              "holes": 18
             },
             {
-              "time": "1:00 PM"
+              "time": "1:00 PM",
+              "holes": 18
             },
             {
-              "time": "1:08 PM"
+              "time": "1:08 PM",
+              "holes": 18
             },
             {
-              "time": "1:16 PM"
+              "time": "1:16 PM",
+              "holes": 18
             }
-          ]
+          ],
+          "fetchedAt": "2026-12-15T12:30:32.771780-05:00"
         },
         {
           "date": "2026-12-20",
           "slots": [
             {
-              "time": "10:12 AM"
+              "time": "10:12 AM",
+              "holes": 18
             },
             {
-              "time": "10:44 AM"
+              "time": "10:44 AM",
+              "holes": 18
             },
             {
-              "time": "11:16 AM"
+              "time": "11:16 AM",
+              "holes": 18
             },
             {
-              "time": "11:40 AM"
+              "time": "11:40 AM",
+              "holes": 18
             },
             {
-              "time": "11:48 AM"
+              "time": "11:48 AM",
+              "holes": 18
             },
             {
-              "time": "12:12 PM"
+              "time": "12:12 PM",
+              "holes": 18
             },
             {
-              "time": "12:20 PM"
+              "time": "12:20 PM",
+              "holes": 18
             },
             {
-              "time": "12:28 PM"
+              "time": "12:28 PM",
+              "holes": 18
             },
             {
-              "time": "12:36 PM"
+              "time": "12:36 PM",
+              "holes": 18
             },
             {
-              "time": "12:44 PM"
+              "time": "12:44 PM",
+              "holes": 18
             },
             {
-              "time": "12:52 PM"
+              "time": "12:52 PM",
+              "holes": 18
             },
             {
-              "time": "1:08 PM"
+              "time": "1:08 PM",
+              "holes": 18
             },
             {
-              "time": "1:16 PM"
+              "time": "1:16 PM",
+              "holes": 18
             },
             {
-              "time": "1:24 PM"
+              "time": "1:24 PM",
+              "holes": 18
             }
-          ]
+          ],
+          "fetchedAt": "2026-12-15T12:30:37.652943-05:00"
         }
       ]
     },
@@ -119,51 +149,66 @@
           "date": "2026-12-18",
           "slots": [
             {
-              "time": "1:16 PM"
+              "time": "1:16 PM",
+              "holes": 18
             }
-          ]
+          ],
+          "fetchedAt": "2026-12-15T12:30:27.621262-05:00"
         },
         {
           "date": "2026-12-19",
-          "slots": []
+          "slots": [],
+          "fetchedAt": "2026-12-15T12:30:31.586517-05:00"
         },
         {
           "date": "2026-12-20",
           "slots": [
             {
-              "time": "11:32 AM"
+              "time": "11:32 AM",
+              "holes": 18
             },
             {
-              "time": "11:40 AM"
+              "time": "11:40 AM",
+              "holes": 18
             },
             {
-              "time": "12:12 PM"
+              "time": "12:12 PM",
+              "holes": 18
             },
             {
-              "time": "12:20 PM"
+              "time": "12:20 PM",
+              "holes": 18
             },
             {
-              "time": "12:28 PM"
+              "time": "12:28 PM",
+              "holes": 18
             },
             {
-              "time": "12:36 PM"
+              "time": "12:36 PM",
+              "holes": 18
             },
             {
-              "time": "12:52 PM"
+              "time": "12:52 PM",
+              "holes": 18
             },
             {
-              "time": "1:00 PM"
+              "time": "1:00 PM",
+              "holes": 18
             },
             {
-              "time": "1:08 PM"
+              "time": "1:08 PM",
+              "holes": 18
             },
             {
-              "time": "1:16 PM"
+              "time": "1:16 PM",
+              "holes": 18
             },
             {
-              "time": "1:24 PM"
+              "time": "1:24 PM",
+              "holes": 18
             }
-          ]
+          ],
+          "fetchedAt": "2026-12-15T12:30:35.620395-05:00"
         }
       ]
     },
@@ -185,11 +230,13 @@
               "time": "1:15 PM",
               "holes": 18
             }
-          ]
+          ],
+          "fetchedAt": "2026-12-15T12:30:27.732154-05:00"
         },
         {
           "date": "2026-12-19",
-          "slots": []
+          "slots": [],
+          "fetchedAt": "2026-12-15T12:30:31.441665-05:00"
         },
         {
           "date": "2026-12-20",
@@ -242,7 +289,8 @@
               "time": "1:24 PM",
               "holes": 18
             }
-          ]
+          ],
+          "fetchedAt": "2026-12-15T12:30:37.010197-05:00"
         }
       ]
     },
@@ -276,7 +324,8 @@
               "time": "11:57 AM",
               "holes": 18
             }
-          ]
+          ],
+          "stale": true
         },
         {
           "date": "2026-12-19",
@@ -321,7 +370,8 @@
               "time": "1:18 PM",
               "holes": 18
             }
-          ]
+          ],
+          "stale": true
         },
         {
           "date": "2026-12-20",
@@ -382,7 +432,8 @@
               "time": "1:18 PM",
               "holes": 18
             }
-          ]
+          ],
+          "stale": true
         }
       ]
     }
