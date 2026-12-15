@@ -60,6 +60,10 @@ PUSHOVER_USER  = os.environ.get("PUSHOVER_USER")
 PUSHOVER_TOKEN = os.environ.get("PUSHOVER_TOKEN")
 
 # ── Course configuration ───────────────────────────────────────────────────────
+# All Chronogolf courses use the club-widget JSON API (chronogolf_club_id /
+# course_id / affiliation_type_id; affiliation is the general-public category,
+# verified live 2026-12-15 — resident/member inventory is not tracked). The
+# marketplace `url` remains as the scrape-fallback page and public listing.
 
 COURSES = [
     {
@@ -69,6 +73,9 @@ COURSES = [
         "website":        "https://www.miamilakesgolf.com/",
         "type":           "chronogolf",
         "url":            "https://www.chronogolf.com/club/miami-lakes-golf-club",
+        "chronogolf_club_id": 19744,
+        "chronogolf_course_id": 27983,
+        "chronogolf_affiliation_type_id": 146911,
         "holes":          18,
         "group_size":     4,
         "tee_time_min":   6,
@@ -84,6 +91,9 @@ COURSES = [
         "website":        "https://miamibeachgolfclub.com/",
         "type":           "chronogolf",
         "url":            "https://www.chronogolf.com/club/miami-beach-golf-club",
+        "chronogolf_club_id": 4135,
+        "chronogolf_course_id": 4795,
+        "chronogolf_affiliation_type_id": 98167,
         "holes":          18,
         "group_size":     4,
         "tee_time_min":   8,
@@ -99,6 +109,9 @@ COURSES = [
         "website":        "https://www.normandyshoresgolfclub.com/",
         "type":           "chronogolf",
         "url":            "https://www.chronogolf.com/club/normandy-shores-golf-course",
+        "chronogolf_club_id": 4163,
+        "chronogolf_course_id": 4835,
+        "chronogolf_affiliation_type_id": 98168,
         "holes":          18,
         "group_size":     4,
         "tee_time_min":   8,
@@ -438,9 +451,15 @@ async def fetch_chronogolf_club_teetimes_via_browser(context, course: dict, targ
     any failure so the caller can fall back / preserve the cache.
     """
     url = chronogolf_club_teetimes_url(course, target_date)
+    # Host page for the same-origin fetch: the club booking widget, for every
+    # club-API course (marketplace landing pages are heavier and noisier).
+    widget_url = (
+        f"https://www.chronogolf.com/club/{course['chronogolf_club_id']}/widget"
+        "?medium=widget&source=club"
+    )
     page = await context.new_page()
     try:
-        await goto_with_retry(page, course["url"], attempts=2, wait_until="domcontentloaded", timeout=30_000)
+        await goto_with_retry(page, widget_url, attempts=2, wait_until="domcontentloaded", timeout=30_000)
         result = await asyncio.wait_for(
             page.evaluate(
                 """async (url) => {
@@ -518,10 +537,15 @@ def course_book_url(course: dict) -> str:
     tee-sheet calendar (`step=teetimes`) with the holes/group-size filters left
     empty (`holes=`, `groupSize=0`) so every available time shows — rather than
     the club landing page's course-info view with its small booking widget that
-    makes you hunt for a day before you can reach the tee sheet. Club-widget
-    (Miami Shores) and WebTrac (Plantation) courses already point their `url`
-    straight at the booking interface, so use it as-is."""
-    if course["type"] == "chronogolf" and not course.get("chronogolf_club_id"):
+    makes you hunt for a day before you can reach the tee sheet. Club-API
+    courses link to their booking widget; WebTrac (Plantation) already points
+    its `url` straight at the booking interface, so use it as-is."""
+    if course["type"] == "chronogolf" and course.get("chronogolf_club_id"):
+        return (
+            f"https://www.chronogolf.com/club/{course['chronogolf_club_id']}/widget"
+            "?medium=widget&source=club"
+        )
+    if course["type"] == "chronogolf":
         today = _now_et().date()
         return (
             f"{course['url']}?date={today.isoformat()}"
@@ -836,10 +860,22 @@ async def check_day(context, course: dict, target_date: date):
 
     if course["type"] == "chronogolf":
         if course.get("chronogolf_club_id"):
-            # Browser-context fetch first, plain requests as fallback. A
-            # failure raises TeeTimeFetchError, which check_course catches
-            # per-date — the cache for this date is left untouched.
-            raw = await fetch_club_teetimes(context, course, target_date)
+            # Club-widget JSON API: browser-context fetch first, plain
+            # requests as fallback. Courses that also have a marketplace
+            # page (url is a slug, not the widget) get one last chance via
+            # the guarded marketplace scrape. If everything fails,
+            # TeeTimeFetchError propagates and check_course preserves the
+            # cache for this date.
+            try:
+                raw = await fetch_club_teetimes(context, course, target_date)
+            except TeeTimeFetchError:
+                if context is None or "/widget" in course["url"]:
+                    raise
+                logger.warning(
+                    f"[{name}] {target_date}: club API failed; "
+                    "falling back to marketplace scrape."
+                )
+                raw = await scrape_chronogolf(context, course, target_date)
         else:
             raw = await scrape_chronogolf(context, course, target_date)
     elif course["type"] == "webtrac":
