@@ -68,9 +68,10 @@ def test_chronogolf_dedups():
     assert slots[0]["price"] == "$55"
 
 
-def test_chronogolf_body_fallback():
-    slots = parse_chronogolf([], "9:00 AM or 10:30 am if you want")
-    assert [s["time"] for s in slots] == ["9:00 AM", "10:30 AM"]
+def test_chronogolf_no_body_fallback():
+    # Times in page body text (notices, hours) are not tee times. No cards
+    # means no slots; chronogolf_scrape_result decides empty vs. blocked.
+    assert parse_chronogolf([], "9:00 AM or 10:30 am if you want") == []
 
 
 def test_chronogolf_no_tee_times_marker_suppresses_body_fallback():

@@ -199,3 +199,90 @@ def test_scrape_result_with_cards_returns_slots():
     course = {"name": "Miami Beach"}
     slots = tm.chronogolf_scrape_result(["10:12 AM 18 holes $120"], "", course, TARGET)
     assert [s["time"] for s in slots] == ["10:12 AM"]
+
+
+# ── Cache freshness ───────────────────────────────────────────────────────────
+
+def test_cache_entry_roundtrip_records_fetched_at(tmp_path):
+    cache_file = tmp_path / "cache_test.json"
+    known = [{"time": "10:51 AM", "holes": "18 holes"}]
+    tm.save_cache(cache_file, TARGET, known)
+    slots, fetched_at = tm.load_cache_entry(cache_file, TARGET)
+    assert slots == known
+    assert fetched_at is not None
+    assert tm.cache_age(fetched_at) < tm.STALE_AFTER
+
+
+def test_cache_entry_legacy_bare_list_still_loads(tmp_path):
+    import json
+
+    cache_file = tmp_path / "cache_test.json"
+    known = [{"time": "10:51 AM", "holes": "18 holes"}]
+    cache_file.write_text(json.dumps({TARGET.isoformat(): known}))
+    slots, fetched_at = tm.load_cache_entry(cache_file, TARGET)
+    assert slots == known
+    assert fetched_at is None  # unknown age: stale, never expired
+    assert tm.load_cache(cache_file, TARGET) == known
+
+
+def test_cache_entry_missing_date(tmp_path):
+    assert tm.load_cache_entry(tmp_path / "nope.json", TARGET) == (None, None)
+
+
+# ── Pushover retry ────────────────────────────────────────────────────────────
+
+def test_send_pushover_retries_then_succeeds(monkeypatch):
+    monkeypatch.setattr(tm, "PUSHOVER_USER", "user")
+    monkeypatch.setattr(tm, "PUSHOVER_TOKEN", "token")
+    monkeypatch.setattr(tm.time, "sleep", lambda s: None)
+    calls = []
+
+    class Resp:
+        def raise_for_status(self):
+            pass
+
+    def flaky_post(url, data, timeout):
+        calls.append(1)
+        if len(calls) < 3:
+            raise tm.requests.ConnectionError("boom")
+        return Resp()
+
+    monkeypatch.setattr(tm.requests, "post", flaky_post)
+    assert tm.send_pushover("t", "m") is True
+    assert len(calls) == 3
+
+
+def test_send_pushover_gives_up_after_attempts(monkeypatch):
+    monkeypatch.setattr(tm, "PUSHOVER_USER", "user")
+    monkeypatch.setattr(tm, "PUSHOVER_TOKEN", "token")
+    monkeypatch.setattr(tm.time, "sleep", lambda s: None)
+
+    def dead_post(url, data, timeout):
+        raise tm.requests.ConnectionError("down")
+
+    monkeypatch.setattr(tm.requests, "post", dead_post)
+    assert tm.send_pushover("t", "m", attempts=2) is False
+
+
+# ── Sunday is not starved by Fri/Sat failures ─────────────────────────────────
+
+def test_check_course_tries_sunday_after_two_failures(monkeypatch):
+    import asyncio as _asyncio
+    from datetime import timedelta as _td
+
+    fri = TARGET  # 2026-12-18 is a Friday
+    dates = [fri, fri + _td(days=1), fri + _td(days=2)]
+    tried = []
+
+    async def fake_check_day(context, course, target_date):
+        tried.append(target_date)
+        if target_date != dates[2]:
+            raise tm.TeeTimeFetchError("blocked")
+        return [], None
+
+    monkeypatch.setattr(tm, "check_day", fake_check_day)
+    monkeypatch.setattr(tm, "is_within_booking_window", lambda course, d: True)
+    course = {"name": "Miami Beach", "type": "chronogolf", "url": "https://example.com"}
+    labels = _asyncio.run(tm.check_course(None, course, dates))
+    assert tried == dates  # Sunday attempted despite Fri+Sat failing
+    assert labels == []
