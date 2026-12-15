@@ -62,3 +62,140 @@ def test_is_within_booking_window(monkeypatch):
 def test_visible_dates_for_course_no_window_returns_all():
     dlist = [date(2026, 5, 15), date(2026, 5, 16)]
     assert tm.visible_dates_for_course({}, dlist) == dlist
+
+
+# ── Fetch failure vs. genuinely empty (Chronogolf 403s, 2026-12-15) ─────────
+#
+# A failed fetch must raise TeeTimeFetchError so the previous cache is
+# preserved; only a successful fetch may return [] ("nothing bookable").
+
+import asyncio
+import json
+
+CLUB_COURSE = {
+    "name": "Miami Shores",
+    "type": "chronogolf",
+    "url": "https://www.chronogolf.com/club/19871/widget?medium=widget&source=club",
+    "chronogolf_club_id": 19871,
+    "chronogolf_course_id": 28341,
+    "chronogolf_affiliation_type_id": 153007,
+    "holes": 18,
+    "group_size": 4,
+    "tee_time_min": 8,
+    "tee_time_max": 14,
+    "cache_file": "cache_miami_shores.json",
+    "skip_past_dates": True,
+    "booking_window_days": 5,
+}
+TARGET = date(2026, 12, 18)
+
+
+class _FakeResponse:
+    def __init__(self, status_code, payload=None):
+        self.status_code = status_code
+        self._payload = payload
+
+    def json(self):
+        return self._payload
+
+
+def _stub_requests(monkeypatch, responses):
+    calls = []
+
+    def fake_get(url, **kwargs):
+        calls.append(url)
+        return responses[min(len(calls) - 1, len(responses) - 1)]
+
+    monkeypatch.setattr(tm.requests, "get", fake_get)
+    monkeypatch.setattr(tm.time, "sleep", lambda s: None)
+    return calls
+
+
+def test_club_api_403_raises_instead_of_returning_empty(monkeypatch):
+    calls = _stub_requests(monkeypatch, [_FakeResponse(403)])
+    with pytest.raises(tm.TeeTimeFetchError):
+        tm.fetch_chronogolf_club_teetimes(CLUB_COURSE, TARGET)
+    assert len(calls) == 3  # retried before giving up
+
+
+def test_club_api_recovers_from_transient_403(monkeypatch):
+    entries = [{"start_time": "10:51", "out_of_capacity": False, "green_fees": [{"price": 106.54}]}]
+    _stub_requests(monkeypatch, [_FakeResponse(403), _FakeResponse(200, entries)])
+    slots = tm.fetch_chronogolf_club_teetimes(CLUB_COURSE, TARGET)
+    assert [s["time"] for s in slots] == ["10:51 AM"]
+
+
+def test_club_api_genuinely_empty_returns_empty_list(monkeypatch):
+    _stub_requests(monkeypatch, [_FakeResponse(200, [])])
+    assert tm.fetch_chronogolf_club_teetimes(CLUB_COURSE, TARGET) == []
+
+
+def test_club_api_non_list_payload_raises(monkeypatch):
+    _stub_requests(monkeypatch, [_FakeResponse(200, {"error": "blocked"})])
+    with pytest.raises(tm.TeeTimeFetchError):
+        tm.fetch_chronogolf_club_teetimes(CLUB_COURSE, TARGET)
+
+
+def test_club_api_422_fails_without_retry(monkeypatch):
+    calls = _stub_requests(monkeypatch, [_FakeResponse(422, {"error": "out of booking range"})])
+    with pytest.raises(tm.TeeTimeFetchError):
+        tm.fetch_chronogolf_club_teetimes(CLUB_COURSE, TARGET)
+    assert len(calls) == 1
+
+
+def test_fetch_club_teetimes_falls_back_to_requests(monkeypatch):
+    async def browser_fails(context, course, target_date):
+        raise tm.TeeTimeFetchError("HTTP 403 (browser)")
+
+    monkeypatch.setattr(tm, "fetch_chronogolf_club_teetimes_via_browser", browser_fails)
+    monkeypatch.setattr(
+        tm, "fetch_chronogolf_club_teetimes",
+        lambda course, target_date: [{"time": "10:51 AM", "holes": "18 holes"}],
+    )
+    slots = asyncio.run(tm.fetch_club_teetimes(object(), CLUB_COURSE, TARGET))
+    assert [s["time"] for s in slots] == ["10:51 AM"]
+
+
+def test_fetch_club_teetimes_raises_when_both_paths_fail(monkeypatch):
+    async def browser_fails(context, course, target_date):
+        raise tm.TeeTimeFetchError("HTTP 403 (browser)")
+
+    def requests_fails(course, target_date):
+        raise tm.TeeTimeFetchError("HTTP 403 (requests)")
+
+    monkeypatch.setattr(tm, "fetch_chronogolf_club_teetimes_via_browser", browser_fails)
+    monkeypatch.setattr(tm, "fetch_chronogolf_club_teetimes", requests_fails)
+    with pytest.raises(tm.TeeTimeFetchError):
+        asyncio.run(tm.fetch_club_teetimes(object(), CLUB_COURSE, TARGET))
+
+
+def test_check_day_preserves_cache_when_fetch_fails(monkeypatch, tmp_path):
+    """The 2026-12-15 bug: a 403 overwrote known slots with [] ("Fully Booked")."""
+    monkeypatch.setattr(tm, "CACHE_DIR", tmp_path)
+    known = [{"time": "10:51 AM", "holes": "18 holes"}]
+    tm.save_cache(tmp_path / CLUB_COURSE["cache_file"], TARGET, known)
+
+    async def fetch_fails(context, course, target_date):
+        raise tm.TeeTimeFetchError("HTTP 403")
+
+    monkeypatch.setattr(tm, "fetch_club_teetimes", fetch_fails)
+    with pytest.raises(tm.TeeTimeFetchError):
+        asyncio.run(tm.check_day(None, CLUB_COURSE, TARGET))
+    assert tm.load_cache(tmp_path / CLUB_COURSE["cache_file"], TARGET) == known
+
+
+def test_scrape_result_genuine_empty_is_empty_list():
+    course = {"name": "Miami Beach"}
+    assert tm.chronogolf_scrape_result([], "Sorry, no tee times found for this date.", course, TARGET) == []
+
+
+def test_scrape_result_blocked_page_raises():
+    course = {"name": "Miami Beach"}
+    with pytest.raises(tm.TeeTimeFetchError):
+        tm.chronogolf_scrape_result([], "Please verify you are human.", course, TARGET)
+
+
+def test_scrape_result_with_cards_returns_slots():
+    course = {"name": "Miami Beach"}
+    slots = tm.chronogolf_scrape_result(["10:12 AM 18 holes $120"], "", course, TARGET)
+    assert [s["time"] for s in slots] == ["10:12 AM"]
