@@ -15,6 +15,7 @@ import random
 import re
 import sys
 import logging
+import time
 from datetime import date, timedelta, datetime
 from functools import lru_cache
 from pathlib import Path
@@ -38,6 +39,20 @@ logging.basicConfig(
     handlers=[logging.StreamHandler(sys.stdout)]
 )
 logger = logging.getLogger(__name__)
+
+
+class TeeTimeFetchError(RuntimeError):
+    """A tee-time fetch failed (blocked, HTTP error, unparseable page).
+
+    Distinct from a successful fetch that found no available slots: raising
+    this leaves the previous cache untouched, so the published page keeps
+    showing the last good data instead of a false "Fully Booked", and the
+    next successful run does not re-alert slots that were already known.
+    Chronogolf intermittently 403s GitHub Actions runners (observed
+    2026-12-15: Miami Shores all-zero in 112 of 250 production runs while
+    the widget showed bookable times), so failure must never look like
+    an empty tee sheet.
+    """
 
 # ── Pushover credentials ───────────────────────────────────────────────────────
 
@@ -337,43 +352,144 @@ def parse_chronogolf_club_api(entries: list, *, holes: int = 18) -> list[dict]:
     return out
 
 
-def fetch_chronogolf_club_teetimes(course: dict, target_date: date) -> list[dict]:
-    """Fetch tee times from the Chronogolf club widget API (not the marketplace slug)."""
-    club_id = course["chronogolf_club_id"]
-    course_id = course["chronogolf_course_id"]
-    affiliation_id = course["chronogolf_affiliation_type_id"]
-    group_size = course.get("group_size", 4)
-    holes = course.get("holes", 18)
+def chronogolf_club_teetimes_url(course: dict, target_date: date) -> str:
+    """Club-widget API URL for one date (shared by the browser and requests paths)."""
     params = [
         ("date", target_date.isoformat()),
-        ("course_id", str(course_id)),
-        ("nb_holes", str(holes)),
+        ("course_id", str(course["chronogolf_course_id"])),
+        ("nb_holes", str(course.get("holes", 18))),
     ]
-    params.extend(("affiliation_type_ids[]", str(affiliation_id)) for _ in range(group_size))
-    url = f"https://www.chronogolf.com/marketplace/clubs/{club_id}/teetimes"
+    params.extend(
+        ("affiliation_type_ids[]", str(course["chronogolf_affiliation_type_id"]))
+        for _ in range(course.get("group_size", 4))
+    )
+    club_id = course["chronogolf_club_id"]
+    return f"https://www.chronogolf.com/marketplace/clubs/{club_id}/teetimes?{urlencode(params)}"
+
+
+def _parse_club_teetimes_payload(course: dict, target_date: date, data) -> list[dict]:
+    if not isinstance(data, list):
+        raise TeeTimeFetchError(
+            f"[{course['name']}] {target_date}: unexpected club teetimes response: {type(data).__name__}"
+        )
+    return parse_chronogolf_club_api(data, holes=course.get("holes", 18))
+
+
+def fetch_chronogolf_club_teetimes(course: dict, target_date: date, *, attempts: int = 3) -> list[dict]:
+    """Fetch tee times from the Chronogolf club widget API via plain requests.
+
+    Raises TeeTimeFetchError on failure instead of returning [] — an empty
+    list means "fetched fine, nothing bookable" and overwrites the cache,
+    so a 403 must never be reported that way. Transient failures (403/429/
+    5xx, network errors, non-list payloads) are retried with backoff; other
+    HTTP statuses (e.g. 422 out-of-booking-range) fail immediately.
+    """
+    club_id = course["chronogolf_club_id"]
+    url = chronogolf_club_teetimes_url(course, target_date)
+    last_error: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            resp = requests.get(
+                url,
+                headers={
+                    "User-Agent": (
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                        "AppleWebKit/537.36 (KHTML, like Gecko) "
+                        "Chrome/122.0.0.0 Safari/537.36"
+                    ),
+                    "Accept": "application/json",
+                    "Referer": f"https://www.chronogolf.com/club/{club_id}/widget",
+                },
+                timeout=30,
+            )
+            if resp.status_code != 200:
+                error = TeeTimeFetchError(
+                    f"[{course['name']}] {target_date}: club teetimes API HTTP {resp.status_code}"
+                )
+                if resp.status_code not in (403, 429) and resp.status_code < 500:
+                    raise error
+                last_error = error
+            else:
+                try:
+                    return _parse_club_teetimes_payload(course, target_date, resp.json())
+                except TeeTimeFetchError as e:
+                    last_error = e  # unexpected shape — treat as transient, retry
+        except TeeTimeFetchError:
+            raise
+        except Exception as e:  # network error, bad JSON, unexpected payload shape
+            last_error = e
+        if attempt < attempts - 1:
+            logger.warning(
+                f"[{course['name']}] {target_date}: club teetimes API attempt "
+                f"{attempt + 1}/{attempts} failed ({last_error}); retrying."
+            )
+            time.sleep(2 ** attempt)
+    raise TeeTimeFetchError(
+        f"[{course['name']}] {target_date}: club teetimes API error after {attempts} attempts: {last_error}"
+    ) from last_error
+
+
+async def fetch_chronogolf_club_teetimes_via_browser(context, course: dict, target_date: date) -> list[dict]:
+    """Fetch the club API from inside the booking-widget page in Chromium.
+
+    Same-origin fetch from a real browser (cookies, TLS and JS fingerprint
+    included) is far less likely to trip Chronogolf's bot filtering than a
+    bare requests call from a datacenter IP. Raises TeeTimeFetchError on
+    any failure so the caller can fall back / preserve the cache.
+    """
+    url = chronogolf_club_teetimes_url(course, target_date)
+    page = await context.new_page()
     try:
-        resp = requests.get(
-            url,
-            params=params,
-            headers={
-                "User-Agent": (
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                    "AppleWebKit/537.36 (KHTML, like Gecko) "
-                    "Chrome/122.0.0.0 Safari/537.36"
-                ),
-                "Referer": f"https://www.chronogolf.com/club/{club_id}/widget",
-            },
+        await goto_with_retry(page, course["url"], attempts=2, wait_until="domcontentloaded", timeout=30_000)
+        result = await asyncio.wait_for(
+            page.evaluate(
+                """async (url) => {
+                    const resp = await fetch(url, {headers: {"Accept": "application/json"}});
+                    return {status: resp.status, text: await resp.text()};
+                }""",
+                url,
+            ),
             timeout=30,
         )
-        resp.raise_for_status()
-        data = resp.json()
-        if not isinstance(data, list):
-            logger.warning(f"[{course['name']}] {target_date}: unexpected club teetimes response: {type(data)}")
-            return []
-        return parse_chronogolf_club_api(data, holes=holes)
+    except TeeTimeFetchError:
+        raise
     except Exception as e:
-        logger.error(f"[{course['name']}] {target_date}: club teetimes API error: {e}")
-        return []
+        raise TeeTimeFetchError(
+            f"[{course['name']}] {target_date}: club teetimes browser fetch failed: {e}"
+        ) from e
+    finally:
+        await page.close()
+    if result["status"] != 200:
+        raise TeeTimeFetchError(
+            f"[{course['name']}] {target_date}: club teetimes API HTTP {result['status']} (browser)"
+        )
+    try:
+        data = json.loads(result["text"])
+    except Exception as e:
+        raise TeeTimeFetchError(
+            f"[{course['name']}] {target_date}: club teetimes API returned non-JSON (browser)"
+        ) from e
+    return _parse_club_teetimes_payload(course, target_date, data)
+
+
+async def fetch_club_teetimes(context, course: dict, target_date: date) -> list[dict]:
+    """Club-API fetch with two independent chances: browser first, requests fallback.
+
+    Only a successful fetch may return a list (possibly empty). If both
+    paths fail, TeeTimeFetchError propagates and check_course preserves
+    the previous cache for this date.
+    """
+    if context is not None:
+        try:
+            return await fetch_chronogolf_club_teetimes_via_browser(context, course, target_date)
+        except Exception as e:
+            logger.warning(
+                f"[{course['name']}] {target_date}: browser club fetch failed ({e}); "
+                "falling back to plain requests."
+            )
+    # Blocking requests call — keep it off the event loop so a slow API
+    # response doesn't stall the other courses' scrapes.
+    return await asyncio.to_thread(fetch_chronogolf_club_teetimes, course, target_date)
 
 
 def chronogolf_book_url(course: dict, d: date) -> str:
@@ -414,6 +530,23 @@ def course_book_url(course: dict) -> str:
     return course["url"]
 
 
+# Empty-state wording Chronogolf shows on a genuinely empty tee sheet
+# ("No tee times found — Adjust your filters or select another date.",
+# observed on the marketplace pages; variants included so a copy tweak
+# doesn't turn real empty days into fetch failures).
+_CHRONO_EMPTY_MARKERS = (
+    "no tee times found",
+    "no tee times available",
+    "no available tee times",
+    "adjust your filters or select another date",
+)
+
+
+def chronogolf_says_no_tee_times(body_text: str) -> bool:
+    body = (body_text or "").lower()
+    return any(marker in body for marker in _CHRONO_EMPTY_MARKERS)
+
+
 def parse_chronogolf(card_texts: list[str], body_text: str = "") -> list[dict]:
     out, seen = [], set()
     for raw in card_texts:
@@ -430,7 +563,7 @@ def parse_chronogolf(card_texts: list[str], body_text: str = "") -> list[dict]:
     # Skip the body-text fallback if Chronogolf is explicitly telling us
     # there are no tee times — otherwise we'd pick up times from notice/news
     # boxes (e.g. "The driving range will open at 9:00AM").
-    if "no tee times found" in (body_text or "").lower():
+    if chronogolf_says_no_tee_times(body_text):
         return []
     for m in _CHRONO_12H_RE.finditer(_collapse(body_text)):
         time = f"{m.group(1)} {m.group(2).upper()}"
@@ -503,8 +636,11 @@ def send_pushover(title: str, message: str):
         logger.error(f"Pushover error: {e}")
 
 def course_needs_browser(course: dict) -> bool:
-    """Chronogolf club-API courses are fetched with plain requests — no browser."""
-    return not (course["type"] == "chronogolf" and course.get("chronogolf_club_id"))
+    """Every course uses the browser: marketplace/WebTrac scrapes need it, and
+    club-API courses (Miami Shores) fetch through it first because bare
+    requests calls get intermittently 403'd from datacenter IPs. The club
+    path still falls back to plain requests when no browser is available."""
+    return True
 
 async def launch_browser(playwright):
     return await playwright.chromium.launch(
@@ -526,6 +662,26 @@ async def new_course_context(browser):
     )
     return context
 
+def chronogolf_scrape_result(card_texts: list[str], body_text: str, course: dict, target_date: date) -> list[dict]:
+    """Slots from a scraped Chronogolf page, or TeeTimeFetchError if the page
+    looks blocked/broken rather than genuinely empty.
+
+    A real empty tee sheet says "no tee times found". No cards, no times in
+    the body, and no such message means we almost certainly landed on a bot
+    wall or a layout change — recording [] would overwrite the cache with a
+    false "Fully Booked" (the marketplace courses zeroed together with
+    Miami Shores in 50 of 250 production runs checked 2026-12-15). Same
+    fail-loudly philosophy as scrape_webtrac's results-table check.
+    """
+    slots = parse_chronogolf(card_texts, body_text)
+    if slots or chronogolf_says_no_tee_times(body_text):
+        return slots
+    raise TeeTimeFetchError(
+        f"[{course['name']}] {target_date}: Chronogolf page had no tee-time cards "
+        "and no 'no tee times found' message — suspected block/layout change."
+    )
+
+
 async def scrape_chronogolf(context, course: dict, target_date: date) -> list[dict]:
     base_url = course["url"]
     date_str = target_date.isoformat()
@@ -535,12 +691,17 @@ async def scrape_chronogolf(context, course: dict, target_date: date) -> list[di
         await goto_with_retry(page, url, wait_until="networkidle", timeout=60_000)
         await human_delay(page, 3000, 6000)
         # Chronogolf silently redirects both past dates and unreleased future dates.
-        # If the landed URL no longer contains our requested date, bail out.
+        # check_course only asks for in-window dates, so a redirect here is an
+        # anomaly (block/closed date), not a genuine empty sheet: raise so the
+        # cache is preserved instead of overwritten with [] — and never record
+        # the landed page's (today's) slots under the requested date.
         if f"date={date_str}" not in page.url:
-            logger.info(f"[{course['name']}] {target_date}: redirected to {page.url!r} — date not yet released, skipping.")
-            return []
+            raise TeeTimeFetchError(
+                f"[{course['name']}] {target_date}: redirected to {page.url!r} — "
+                "requested date not served."
+            )
         card_texts, body_text = await page.evaluate("() => { const selectors = ['[class*=\"teetime-card\"]', '[class*=\"teetime\"]', '[class*=\"tee-time\"]', '[class*=\"green-fee\"]']; let cards = []; for (const sel of selectors) { const found = document.querySelectorAll(sel); if (found.length > 0) { cards = Array.from(found); break; } } return [cards.map(c => c.innerText), document.body.innerText]; }")
-        return parse_chronogolf(card_texts, body_text)
+        return chronogolf_scrape_result(card_texts, body_text, course, target_date)
     finally:
         await page.close()
 
@@ -625,9 +786,10 @@ async def check_day(context, course: dict, target_date: date):
 
     if course["type"] == "chronogolf":
         if course.get("chronogolf_club_id"):
-            # Blocking requests call — keep it off the event loop so a slow
-            # API response doesn't stall the other courses' scrapes.
-            raw = await asyncio.to_thread(fetch_chronogolf_club_teetimes, course, target_date)
+            # Browser-context fetch first, plain requests as fallback. A
+            # failure raises TeeTimeFetchError, which check_course catches
+            # per-date — the cache for this date is left untouched.
+            raw = await fetch_club_teetimes(context, course, target_date)
         else:
             raw = await scrape_chronogolf(context, course, target_date)
     elif course["type"] == "webtrac":
@@ -669,10 +831,11 @@ async def check_day(context, course: dict, target_date: date):
 async def check_course(browser, course: dict, dates: list[date]) -> list[str]:
     """Scrape all dates for one course and group notifications by course.
     Courses share one browser but get their own context (cookies/UA isolation,
-    so each course still looks like a returning human visitor); API-only
-    courses get no context at all.
+    so each course still looks like a returning human visitor). Club-API
+    courses fetch through their context too (requests fallback if the
+    browser is unavailable, e.g. Playwright not installed locally).
     Returns list of detected-date labels for main() to consolidate into one nudge."""
-    context = await new_course_context(browser) if course_needs_browser(course) else None
+    context = await new_course_context(browser) if (browser and course_needs_browser(course)) else None
     course_new_slots = {}  # date -> list of slots
     detected_labels = []
 
@@ -1179,7 +1342,7 @@ async def main(courses: list[dict]):
     dates = get_monitor_dates()
     async with AsyncExitStack() as stack:
         browser = None
-        if any(course_needs_browser(c) for c in courses):
+        if async_playwright is not None and any(course_needs_browser(c) for c in courses):
             playwright = await stack.enter_async_context(async_playwright())
             browser = await launch_browser(playwright)
             stack.push_async_callback(browser.close)
