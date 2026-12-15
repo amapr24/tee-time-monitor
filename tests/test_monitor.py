@@ -286,3 +286,33 @@ def test_check_course_tries_sunday_after_two_failures(monkeypatch):
     labels = _asyncio.run(tm.check_course(None, course, dates))
     assert tried == dates  # Sunday attempted despite Fri+Sat failing
     assert labels == []
+
+
+# ── Club API migration ────────────────────────────────────────────────────────
+
+def test_all_chronogolf_courses_have_club_api_ids():
+    for course in tm.COURSES:
+        if course["type"] == "chronogolf":
+            assert course.get("chronogolf_club_id"), course["name"]
+            assert course.get("chronogolf_course_id"), course["name"]
+            assert course.get("chronogolf_affiliation_type_id"), course["name"]
+
+
+def test_check_day_falls_back_to_marketplace_scrape(monkeypatch, tmp_path):
+    """API down + marketplace page available = scrape, not a lost date."""
+    import asyncio as _asyncio
+
+    monkeypatch.setattr(tm, "CACHE_DIR", tmp_path)
+    course = next(c for c in tm.COURSES if c["name"] == "Miami Beach")
+
+    async def api_fails(context, course, target_date):
+        raise tm.TeeTimeFetchError("HTTP 403")
+
+    async def scrape_works(context, course, target_date):
+        return [{"time": "9:24 AM", "holes": "18 holes", "price": "$281"}]
+
+    monkeypatch.setattr(tm, "fetch_club_teetimes", api_fails)
+    monkeypatch.setattr(tm, "scrape_chronogolf", scrape_works)
+    new_slots, detected = _asyncio.run(tm.check_day(object(), course, TARGET))
+    assert detected == "Miami Beach – Fri 18"
+    assert tm.load_cache(tmp_path / course["cache_file"], TARGET)[0]["time"] == "9:24 AM"
