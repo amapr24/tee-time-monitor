@@ -548,6 +548,16 @@ def chronogolf_says_no_tee_times(body_text: str) -> bool:
 
 
 def parse_chronogolf(card_texts: list[str], body_text: str = "") -> list[dict]:
+    """Slots from tee-time cards only.
+
+    There is deliberately no body-text fallback: harvesting every time-like
+    string from the page invents slots out of notices ("The driving range
+    will open at 9:00AM") on exactly the pages that are broken — a bot wall
+    or layout change with no cards. No cards returns [], and
+    chronogolf_scrape_result decides whether that is a genuine empty sheet
+    (empty-state wording present) or a fetch failure worth preserving the
+    cache over. body_text is accepted for that caller's convenience.
+    """
     out, seen = [], set()
     for raw in card_texts:
         slot = parse_chronogolf_card(raw)
@@ -558,20 +568,6 @@ def parse_chronogolf(card_texts: list[str], body_text: str = "") -> list[dict]:
             continue
         seen.add(key)
         out.append(slot)
-    if out:
-        return out
-    # Skip the body-text fallback if Chronogolf is explicitly telling us
-    # there are no tee times — otherwise we'd pick up times from notice/news
-    # boxes (e.g. "The driving range will open at 9:00AM").
-    if chronogolf_says_no_tee_times(body_text):
-        return []
-    for m in _CHRONO_12H_RE.finditer(_collapse(body_text)):
-        time = f"{m.group(1)} {m.group(2).upper()}"
-        key = (time, "")
-        if key in seen:
-            continue
-        seen.add(key)
-        out.append({"time": time, "holes": "", "price": ""})
     return out
 
 def parse_webtrac_row(cells: list[str]) -> dict | None:
@@ -615,25 +611,39 @@ async def goto_with_retry(page, url: str, *, attempts: int = 3, **kwargs):
             await asyncio.sleep(2 ** i)
     raise last_exc
 
-def send_pushover(title: str, message: str):
+def send_pushover(title: str, message: str, *, attempts: int = 3) -> bool:
+    """Send a Pushover alert, retrying transient failures.
+
+    Slots are written to the cache before the alert goes out, so a dropped
+    alert is never re-sent — the slots stop being "new" next run. Retrying
+    here is the only thing standing between a Pushover hiccup and a missed
+    tee time. Returns True if delivered (or creds unset, i.e. local runs).
+    """
     if not all([PUSHOVER_USER, PUSHOVER_TOKEN]):
-        return
-    try:
-        resp = requests.post(
-            "https://api.pushover.net/1/messages.json",
-            data={
-                "token":    PUSHOVER_TOKEN,
-                "user":     PUSHOVER_USER,
-                "title":    title,
-                "message":  message,
-                "sound":    "cashregister",
-                "priority": 0,
-            },
-            timeout=10,
-        )
-        resp.raise_for_status()
-    except Exception as e:
-        logger.error(f"Pushover error: {e}")
+        return True
+    for attempt in range(attempts):
+        try:
+            resp = requests.post(
+                "https://api.pushover.net/1/messages.json",
+                data={
+                    "token":    PUSHOVER_TOKEN,
+                    "user":     PUSHOVER_USER,
+                    "title":    title,
+                    "message":  message,
+                    "sound":    "cashregister",
+                    "priority": 0,
+                },
+                timeout=10,
+            )
+            resp.raise_for_status()
+            return True
+        except Exception as e:
+            if attempt == attempts - 1:
+                logger.error(f"Pushover error after {attempts} attempts: {e}")
+            else:
+                logger.warning(f"Pushover attempt {attempt + 1}/{attempts} failed ({e}); retrying.")
+                time.sleep(2 ** attempt)
+    return False
 
 def course_needs_browser(course: dict) -> bool:
     """Every course uses the browser: marketplace/WebTrac scrapes need it, and
@@ -741,15 +751,55 @@ async def scrape_webtrac(context, course: dict, target_date: date) -> list[dict]
     finally:
         await page.close()
 
-def load_cache(cache_file: Path, d: date) -> list[dict] | None:
+# Preserved cache is only trustworthy for so long: past STALE_AFTER the page
+# badges the data with when it was actually fetched, and past EXPIRE_AFTER
+# the slots stop being shown at all — a slot preserved through a long outage
+# was probably booked hours ago, and presenting it as available is worse
+# than admitting the data is old. Runs are every ~10 minutes, so 30 minutes
+# means ~3 consecutive failures for that course/date.
+STALE_AFTER = timedelta(minutes=30)
+EXPIRE_AFTER = timedelta(hours=2)
+# A NEW badge means "appeared in the latest check", not "was new when this
+# cache entry was written before an outage".
+NEW_BADGE_MAX_AGE = timedelta(minutes=20)
+
+
+def load_cache_entry(cache_file: Path, d: date) -> tuple[list[dict] | None, datetime | None]:
+    """(slots, fetched_at) for a date; (None, None) if never fetched.
+
+    Current format per date: {"slots": [...], "fetched_at": iso}. The old
+    bare-list format still loads, with fetched_at None (unknown age —
+    treated as stale, never expired, until the next successful fetch
+    rewrites it).
+    """
     try:
         if cache_file.exists():
             data = json.loads(cache_file.read_text())
-            if d.isoformat() in data:
-                return data[d.isoformat()]
+            entry = data.get(d.isoformat())
+            if isinstance(entry, list):
+                return entry, None
+            if isinstance(entry, dict) and isinstance(entry.get("slots"), list):
+                fetched_at = None
+                if entry.get("fetched_at"):
+                    try:
+                        fetched_at = datetime.fromisoformat(entry["fetched_at"])
+                    except ValueError:
+                        fetched_at = None
+                return entry["slots"], fetched_at
     except Exception as e:
         logger.error(f"Cache load error for {d}: {e}")
-    return None
+    return None, None
+
+
+def load_cache(cache_file: Path, d: date) -> list[dict] | None:
+    return load_cache_entry(cache_file, d)[0]
+
+
+def cache_age(fetched_at: datetime | None) -> timedelta | None:
+    if fetched_at is None:
+        return None
+    return _now_et() - fetched_at
+
 
 def save_cache(cache_file: Path, d: date, slots: list[dict]):
     all_cache = {}
@@ -760,7 +810,7 @@ def save_cache(cache_file: Path, d: date, slots: list[dict]):
                 all_cache = json.loads(content)
     except Exception as e:
         logger.error(f"Cache read error for {d}: {e}")
-    all_cache[d.isoformat()] = slots
+    all_cache[d.isoformat()] = {"slots": slots, "fetched_at": _now_et().isoformat()}
     # Prune dates already in the past so the file (re-uploaded to the Actions
     # cache on every run) doesn't accumulate every date ever scraped.
     today_iso = _now_et().date().isoformat()
@@ -857,12 +907,14 @@ async def check_course(browser, course: dict, dates: list[date]) -> list[str]:
             except Exception as e:
                 logger.exception(f"Error checking {course['name']} on {d}: {e}")
                 consecutive_failures += 1
-                # A site that's down fails every date the same way; eating the
-                # full retry budget for each one can stretch the run past the
-                # cron interval. Cached data keeps serving the skipped dates.
+                # Deliberately no early break: dates are always tried in
+                # Fri→Sat→Sun order, so giving up after two failures would
+                # starve Sunday on every run while Fri/Sat keep failing.
+                # Typical runs finish in 1–2 minutes against a 20-minute job
+                # timeout, so trying every date is affordable; the preserved
+                # cache serves the dates that failed.
                 if consecutive_failures >= 2:
-                    logger.error(f"[{course['name']}] {consecutive_failures} consecutive failures — skipping remaining dates this run.")
-                    break
+                    logger.error(f"[{course['name']}] {consecutive_failures} consecutive failures — still trying remaining dates.")
             await asyncio.sleep(random.uniform(1.5, 3.5))
 
         if course_new_slots:
@@ -918,13 +970,26 @@ def generate_data_json():
         days_out = []
         for d in visible_dates_for_course(course, dates_all):
             t_max_day = get_sunset_cutoff(d, course["tee_time_max"])
-            raw_slots = normalize_monitor_slots(load_cache(cache_file, d) or [])
+            cached, fetched_at = load_cache_entry(cache_file, d)
+            age = cache_age(fetched_at)
+            expired = age is not None and age > EXPIRE_AFTER
+            raw_slots = [] if expired else normalize_monitor_slots(cached or [])
+            if age is None or age > NEW_BADGE_MAX_AGE:
+                raw_slots = [{k: v for k, v in s.items() if k != "is_new"} for s in raw_slots]
             slots = [
                 _slot_to_app(s)
                 for s in deduplicate_slots(raw_slots, course["tee_time_min"], t_max_day)
                 if not is_slot_in_past(s.get("time", ""), d)
             ]
-            days_out.append({"date": d.isoformat(), "slots": slots})
+            day_out = {"date": d.isoformat(), "slots": slots}
+            # Additive freshness fields: when this date was last actually
+            # fetched, and whether that is old enough to distrust. The app
+            # can ignore them; slots are emptied once data expires.
+            if fetched_at is not None:
+                day_out["fetchedAt"] = fetched_at.isoformat()
+            if age is None and cached is not None or (age is not None and age > STALE_AFTER):
+                day_out["stale"] = True
+            days_out.append(day_out)
         courses_out.append({"id": app_id, "days": days_out})
 
     payload = {
@@ -1038,6 +1103,7 @@ HTML_TEMPLATE = """
     .new-badge { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font-size: 0.5rem; background: var(--gold); color: #000; padding: 1px 4px; border-radius: 2px; }
     @keyframes pulse-new { 0%, 100% { box-shadow: 0 0 0 2px var(--gold); } 50% { box-shadow: 0 0 0 5px rgba(255,183,3,0.4); } }
     .no-slots { font-size: 0.7rem; color: var(--text-sub); font-style: italic; text-align: center; padding: 5px 0; }
+    .stale-badge { font-size: 0.6rem; font-weight: 800; color: #92400e; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 4px; padding: 1px 5px; text-transform: uppercase; letter-spacing: 0.03em; }
     .empty-state { text-align: center; padding: 40px 20px; color: var(--text-sub); font-size: 0.9rem; font-weight: 600; max-width: 600px; margin: 0 auto 40px auto; }
     #theme-toggle { position: fixed; bottom: 15px; right: 15px; width: 44px; height: 44px; border-radius: 50%; background: var(--brand-green); color: var(--gold); border: none; cursor: pointer; z-index: 100; box-shadow: 0 4px 6px rgba(0,0,0,0.2); transition: background 0.3s; }
     @media (max-width: 480px) { html { font-size: 115%; } main { grid-template-columns: 1fr; padding: 8px; } h1 { font-size: 2.2rem; } .slots { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); } }
@@ -1084,6 +1150,7 @@ HTML_TEMPLATE = """
           <div class="day-row" data-day="{{ day.weekday }}">
             <div class="day-row-header">
               <span class="day-label">{{ day.label }}</span>
+              {% if day.stale_label %}<span class="stale-badge">{{ day.stale_label }}</span>{% endif %}
               <a class="book-btn" href="{{ day.book_url }}" target="_blank">Book</a>
             </div>
             {% if day.slots %}
@@ -1097,6 +1164,8 @@ HTML_TEMPLATE = """
               </ul>
             {% elif day.not_released %}
               <div class="no-slots">Not yet released</div>
+            {% elif day.expired %}
+              <div class="no-slots">Data stale — last checked {{ day.fetched_label }}</div>
             {% else %}
               <div class="no-slots">No times available</div>
             {% endif %}
@@ -1105,7 +1174,7 @@ HTML_TEMPLATE = """
         {% elif c.no_visible_days|default(false) %}
           <div class="day-row"><div class="no-slots">No dates in the current booking window.</div></div>
         {% else %}
-          <div class="day-row"><div class="no-slots">{{ 'Not yet released.' if c.all_not_released else 'Fully booked for the dates shown.' }}</div></div>
+          <div class="day-row"><div class="no-slots">{{ 'Not yet released.' if c.all_not_released else 'Data stale — checks are failing for this course.' if c.all_expired else 'Fully booked for the dates shown.' }}</div></div>
         {% endif %}
       </div>
       {% if c.website %}
@@ -1240,6 +1309,7 @@ def generate_html():
                 "display_name":     f"{course['name']} (no days in booking window)",
                 "any_slots":        False,
                 "all_not_released": False,
+                "all_expired": False,
                 "default_collapsed": course.get("default_collapsed", False),
                 "days":             [],
                 "no_visible_days":  True,
@@ -1256,9 +1326,13 @@ def generate_html():
             cache_file = CACHE_DIR / course["cache_file"]
             sunset_dt = get_sunset(d)
             t_max_day = get_sunset_cutoff(d, course["tee_time_max"])
-            cached = load_cache(cache_file, d)
+            cached, fetched_at = load_cache_entry(cache_file, d)
             not_released = cached is None
-            raw_slots = normalize_monitor_slots(cached or [])
+            age = cache_age(fetched_at)
+            expired = age is not None and age > EXPIRE_AFTER
+            stale = cached is not None and (age is None or age > STALE_AFTER)
+            fetched_label = fetched_at.strftime("%-I:%M %p") if fetched_at else "unknown"
+            raw_slots = [] if expired else normalize_monitor_slots(cached or [])
             slots = [
                 s for s in deduplicate_slots(raw_slots, course["tee_time_min"], t_max_day)
                 if not is_slot_in_past(s.get("time", ""), d)
@@ -1276,10 +1350,15 @@ def generate_html():
                 "label":        d.strftime("%a %-d"),
                 "weekday":      d.strftime("%A"),
                 "not_released": not_released,
+                "expired":      expired,
+                "fetched_label": fetched_label,
+                "stale_label":  f"Stale · {fetched_label}" if stale and not expired else None,
                 "slots": [
                     {
                         "time":   s.get("time", "?"),
-                        "is_new": s.get("is_new", False),
+                        # NEW only while the fetch that found it is recent;
+                        # a preserved cache must not keep badging old slots.
+                        "is_new": bool(s.get("is_new")) and age is not None and age <= NEW_BADGE_MAX_AGE,
                         "cls":    _slot_time_class(s.get("time", "?"), d, sunset_dt),
                     }
                     for s in slots
@@ -1293,10 +1372,18 @@ def generate_html():
             and bool(days_for_course)
             and all(day["not_released"] for day in days_for_course)
         )
+        all_expired = (
+            not any_slots
+            and bool(days_for_course)
+            and all(day["expired"] or day["not_released"] for day in days_for_course)
+            and any(day["expired"] for day in days_for_course)
+        )
         if any_slots:
             display_name = f"{course['name']} ({total_slots_count} slots)"
         elif all_not_released:
             display_name = f"{course['name']} (Not Yet Released)"
+        elif all_expired:
+            display_name = f"{course['name']} (Data Stale)"
         else:
             display_name = f"{course['name']} (Fully Booked)"
         course_data.append({
@@ -1305,6 +1392,7 @@ def generate_html():
             "display_name":     display_name,
             "any_slots":        any_slots,
             "all_not_released": all_not_released,
+            "all_expired": all_expired,
             "default_collapsed": course.get("default_collapsed", False),
             "days":             days_for_course,
             "no_visible_days":  False,
