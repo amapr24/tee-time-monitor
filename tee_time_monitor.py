@@ -61,9 +61,10 @@ PUSHOVER_TOKEN = os.environ.get("PUSHOVER_TOKEN")
 
 # ── Course configuration ───────────────────────────────────────────────────────
 # All Chronogolf courses use the club-widget JSON API (chronogolf_club_id /
-# course_id / affiliation_type_id; affiliation is the general-public category,
-# verified live 2026-12-15 — resident/member inventory is not tracked). The
-# marketplace `url` remains as the scrape-fallback page and public listing.
+# course_id / affiliation_type_id; affiliation is the South Florida Resident
+# category for Lakes/Beach/Normandy and Resident Public for Miami Shores,
+# verified live 2026-12-15 — resident inventory matches public, prices are
+# resident). The marketplace `url` remains as the scrape-fallback page and public listing.
 
 COURSES = [
     {
@@ -75,7 +76,7 @@ COURSES = [
         "url":            "https://www.chronogolf.com/club/miami-lakes-golf-club",
         "chronogolf_club_id": 19744,
         "chronogolf_course_id": 27983,
-        "chronogolf_affiliation_type_id": 146911,
+        "chronogolf_affiliation_type_id": 147847,  # South Florida Resident
         "holes":          18,
         "group_size":     4,
         "tee_time_min":   6,
@@ -93,7 +94,7 @@ COURSES = [
         "url":            "https://www.chronogolf.com/club/miami-beach-golf-club",
         "chronogolf_club_id": 4135,
         "chronogolf_course_id": 4795,
-        "chronogolf_affiliation_type_id": 98167,
+        "chronogolf_affiliation_type_id": 98170,  # South Florida Resident
         "holes":          18,
         "group_size":     4,
         "tee_time_min":   8,
@@ -111,7 +112,7 @@ COURSES = [
         "url":            "https://www.chronogolf.com/club/normandy-shores-golf-course",
         "chronogolf_club_id": 4163,
         "chronogolf_course_id": 4835,
-        "chronogolf_affiliation_type_id": 98168,
+        "chronogolf_affiliation_type_id": 98169,  # South Florida Resident
         "holes":          18,
         "group_size":     4,
         "tee_time_min":   8,
