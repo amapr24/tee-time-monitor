@@ -93,7 +93,7 @@
     <div class="sunset-box">☀️ SUNSET: 5:33 PM</div>
     <div class="header-status">
       <div style="margin-bottom:4px"><b>Automatically checked every 10–15 minutes</b></div>
-      <div>Last updated: <span id="time-ago">just now</span> (<span id="last-ts">1:51 PM ET, Thu Dec 17</span>)</div>
+      <div>Last updated: <span id="time-ago">just now</span> (<span id="last-ts">2:01 PM ET, Thu Dec 17</span>)</div>
     </div>
   </header>
   <div class="legend" id="time-filter-bar" aria-label="Time filters">
@@ -138,8 +138,8 @@
             
               <ul class="slots">
                 
-                <li class="slot--early slot--new">
-                  <span class="new-badge">NEW</span>
+                <li class="slot--early ">
+                  
                   7:40 AM
                 </li>
                 
@@ -163,8 +163,8 @@
                   11:40 AM
                 </li>
                 
-                <li class="slot--early slot--new">
-                  <span class="new-badge">NEW</span>
+                <li class="slot--early ">
+                  
                   9:50 AM
                 </li>
                 
@@ -231,8 +231,8 @@
                   8:04 AM
                 </li>
                 
-                <li class="slot--early slot--new">
-                  <span class="new-badge">NEW</span>
+                <li class="slot--early ">
+                  
                   9:40 AM
                 </li>
                 
@@ -760,7 +760,7 @@
   <div id="empty-state-msg" style="display:none" class="empty-state">Select at least one day and time range to see available times.</div>
   <button id="theme-toggle">🌙</button>
   <script>
-    const updateTs = 1797533490;
+    const updateTs = 1797534108;
     function updateTime() {
       const diff = Math.floor(Date.now() / 1000) - updateTs;
       const mins = Math.floor(diff / 60);
