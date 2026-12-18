@@ -93,7 +93,7 @@
     <div class="sunset-box">☀️ SUNSET: 5:33 PM</div>
     <div class="header-status">
       <div style="margin-bottom:4px"><b>Automatically checked every 10–15 minutes</b></div>
-      <div>Last updated: <span id="time-ago">just now</span> (<span id="last-ts">8:31 AM ET, Fri Dec 18</span>)</div>
+      <div>Last updated: <span id="time-ago">just now</span> (<span id="last-ts">8:41 AM ET, Fri Dec 18</span>)</div>
     </div>
   </header>
   <div class="legend" id="time-filter-bar" aria-label="Time filters">
@@ -327,11 +327,6 @@
                 
                 <li class="slot--early ">
                   
-                  8:36 AM
-                </li>
-                
-                <li class="slot--early ">
-                  
                   8:44 AM
                 </li>
                 
@@ -363,6 +358,11 @@
                 <li class="slot--midday ">
                   
                   10:44 AM
+                </li>
+                
+                <li class="slot--midday slot--new">
+                  <span class="new-badge">NEW</span>
+                  10:52 AM
                 </li>
                 
                 <li class="slot--midday ">
@@ -507,8 +507,8 @@
                   9:30 AM
                 </li>
                 
-                <li class="slot--midday slot--new">
-                  <span class="new-badge">NEW</span>
+                <li class="slot--midday ">
+                  
                   10:06 AM
                 </li>
                 
@@ -633,8 +633,8 @@
                   8:00 AM
                 </li>
                 
-                <li class="slot--midday slot--new">
-                  <span class="new-badge">NEW</span>
+                <li class="slot--midday ">
+                  
                   10:06 AM
                 </li>
                 
@@ -703,7 +703,7 @@
           <div class="day-row" data-day="Friday">
             <div class="day-row-header">
               <span class="day-label">Fri 18</span>
-              <span class="stale-badge">Stale · 6:50 AM</span>
+              
               <a class="book-btn" href="https://parks.plantation.org/webtrac/web/search.html?module=GR&display=Detail" target="_blank">Book</a>
             </div>
             
@@ -711,22 +711,22 @@
                 
                 <li class="slot--early ">
                   
-                  8:39 AM
-                </li>
-                
-                <li class="slot--early ">
-                  
-                  8:48 AM
-                </li>
-                
-                <li class="slot--early ">
-                  
-                  8:57 AM
-                </li>
-                
-                <li class="slot--early ">
-                  
                   9:06 AM
+                </li>
+                
+                <li class="slot--early slot--new">
+                  <span class="new-badge">NEW</span>
+                  9:15 AM
+                </li>
+                
+                <li class="slot--midday slot--new">
+                  <span class="new-badge">NEW</span>
+                  11:12 AM
+                </li>
+                
+                <li class="slot--midday slot--new">
+                  <span class="new-badge">NEW</span>
+                  11:21 AM
                 </li>
                 
               </ul>
@@ -812,7 +812,7 @@
   <div id="empty-state-msg" style="display:none" class="empty-state">Select at least one day and time range to see available times.</div>
   <button id="theme-toggle">🌙</button>
   <script>
-    const updateTs = 1797600678;
+    const updateTs = 1797601301;
     function updateTime() {
       const diff = Math.floor(Date.now() / 1000) - updateTs;
       const mins = Math.floor(diff / 60);
