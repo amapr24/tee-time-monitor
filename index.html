@@ -93,7 +93,7 @@
     <div class="sunset-box">☀️ SUNSET: 5:34 PM</div>
     <div class="header-status">
       <div style="margin-bottom:4px"><b>Automatically checked every 10–15 minutes</b></div>
-      <div>Last updated: <span id="time-ago">just now</span> (<span id="last-ts">6:01 PM ET, Sun Dec 20</span>)</div>
+      <div>Last updated: <span id="time-ago">just now</span> (<span id="last-ts">6:11 PM ET, Sun Dec 20</span>)</div>
     </div>
   </header>
   <div class="legend" id="time-filter-bar" aria-label="Time filters">
@@ -443,6 +443,11 @@
                 
                 <li class="slot--midday ">
                   
+                  10:04 AM
+                </li>
+                
+                <li class="slot--midday ">
+                  
                   10:12 AM
                 </li>
                 
@@ -549,11 +554,6 @@
                 <li class="slot--twilight ">
                   
                   1:24 PM
-                </li>
-                
-                <li class="slot--midday ">
-                  
-                  10:04 AM
                 </li>
                 
               </ul>
@@ -754,7 +754,7 @@
           <div class="day-row" data-day="Friday">
             <div class="day-row-header">
               <span class="day-label">Fri 25</span>
-              
+              <span class="stale-badge">Stale · 5:41 PM</span>
               <a class="book-btn" href="https://parks.plantation.org/webtrac/web/search.html?module=GR&display=Detail" target="_blank">Book</a>
             </div>
             
@@ -892,7 +892,7 @@
   <div id="empty-state-msg" style="display:none" class="empty-state">Select at least one day and time range to see available times.</div>
   <button id="theme-toggle">🌙</button>
   <script>
-    const updateTs = 1797807706;
+    const updateTs = 1797808285;
     function updateTime() {
       const diff = Math.floor(Date.now() / 1000) - updateTs;
       const mins = Math.floor(diff / 60);
