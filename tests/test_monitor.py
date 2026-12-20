@@ -316,3 +316,16 @@ def test_check_day_falls_back_to_marketplace_scrape(monkeypatch, tmp_path):
     new_slots, detected = _asyncio.run(tm.check_day(object(), course, TARGET))
     assert detected == "Miami Beach – Fri 18"
     assert tm.load_cache(tmp_path / course["cache_file"], TARGET)[0]["time"] == "9:24 AM"
+
+
+class TestAlertBlackout:
+    def test_inside_range_silenced(self):
+        from datetime import date
+        assert tm.alerts_silenced(date(2026, 12, 25))
+        assert tm.alerts_silenced(date(2027, 1, 1))
+        assert tm.alerts_silenced(date(2027, 1, 7))
+
+    def test_outside_range_not_silenced(self):
+        from datetime import date
+        assert not tm.alerts_silenced(date(2026, 12, 24))
+        assert not tm.alerts_silenced(date(2027, 1, 8))
