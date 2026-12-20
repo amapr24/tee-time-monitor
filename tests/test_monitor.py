@@ -1,6 +1,6 @@
 """Monitor helpers: booking window, 18-hole filter, past-slot cutoff."""
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -87,7 +87,9 @@ CLUB_COURSE = {
     "skip_past_dates": True,
     "booking_window_days": 5,
 }
-TARGET = date(2026, 12, 18)
+# Relative future date: save_cache prunes past dates, so a hardcoded
+# TARGET rots into failures once the calendar passes it (bit us 2026-12-20).
+TARGET = date.today() + timedelta(days=3)
 
 
 class _FakeResponse:
@@ -314,7 +316,7 @@ def test_check_day_falls_back_to_marketplace_scrape(monkeypatch, tmp_path):
     monkeypatch.setattr(tm, "fetch_club_teetimes", api_fails)
     monkeypatch.setattr(tm, "scrape_chronogolf", scrape_works)
     new_slots, detected = _asyncio.run(tm.check_day(object(), course, TARGET))
-    assert detected == "Miami Beach – Fri 18"
+    assert detected == f"Miami Beach – {TARGET.strftime('%a %-d')}"
     assert tm.load_cache(tmp_path / course["cache_file"], TARGET)[0]["time"] == "9:24 AM"
 
 
