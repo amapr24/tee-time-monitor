@@ -176,6 +176,20 @@ MIAMI = LocationInfo("Miami", "USA", "America/New_York", 25.7617, -80.1918)
 DEFAULT_SCRAPE_WEEKDAYS: tuple[int, ...] = (4, 5, 6)
 EXTRA_SCRAPE_WEEKDAYS: tuple[int, ...] = ()
 
+# Inclusive ET date ranges during which Pushover alerts are silenced
+# (travel). Scraping, cache updates, and the dashboard/widget keep
+# running, so slots seen during a blackout are already "known" when
+# alerts resume -- no alert storm on the first run back.
+ALERT_BLACKOUTS: tuple[tuple[date, date], ...] = (
+    (date(2026, 12, 25), date(2027, 1, 7)),  # Puerto Rico trip
+)
+
+
+def alerts_silenced(today: date | None = None) -> bool:
+    """True when today (ET) falls inside an alert blackout range."""
+    today = today or _now_et().date()
+    return any(start <= today <= end for start, end in ALERT_BLACKOUTS)
+
 @lru_cache(maxsize=32)
 def get_sunset(target_date: date) -> datetime | None:
     try:
@@ -968,7 +982,10 @@ async def check_course(browser, course: dict, dates: list[date]) -> list[str]:
                 )
             else:
                 lines.append(f"\n{course['url']}")
-            await asyncio.to_thread(send_pushover, subject, "\n".join(lines))
+            if alerts_silenced():
+                logger.info(f"[{course['name']}] alert blackout -- suppressing Pushover for {len(course_new_slots)} date(s).")
+            else:
+                await asyncio.to_thread(send_pushover, subject, "\n".join(lines))
 
     finally:
         if context:
@@ -1479,7 +1496,7 @@ async def main(courses: list[dict]):
         if isinstance(result, BaseException):
             logger.error(f"[{course['name']}] course run failed: {result!r}", exc_info=result)
     all_detected = [label for r in results if isinstance(r, list) for label in r]
-    if all_detected:
+    if all_detected and not alerts_silenced():
         send_pushover("Tee Time Monitor – Now Tracking", "\n".join(all_detected))
     if len(courses) == len(COURSES):
         generate_html()
