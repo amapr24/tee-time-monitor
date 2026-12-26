@@ -90,10 +90,10 @@
 <body>
   <header>
     <h1>TEE TIME MONITOR</h1>
-    <div class="sunset-box">☀️ SUNSET: 5:36 PM</div>
+    <div class="sunset-box">☀️ SUNSET: 5:37 PM</div>
     <div class="header-status">
       <div style="margin-bottom:4px"><b>Automatically checked every 10–15 minutes</b></div>
-      <div>Last updated: <span id="time-ago">just now</span> (<span id="last-ts">11:51 PM ET, Fri Dec 25</span>)</div>
+      <div>Last updated: <span id="time-ago">just now</span> (<span id="last-ts">12:01 AM ET, Sat Dec 26</span>)</div>
     </div>
   </header>
   <div class="legend" id="time-filter-bar" aria-label="Time filters">
@@ -104,8 +104,6 @@
   </div>
   
   <div class="filter-bar" id="day-filter-bar">
-    
-    <button type="button" class="filter-btn active" data-day="Friday">Friday</button>
     
     <button type="button" class="filter-btn active" data-day="Saturday">Saturday</button>
     
@@ -128,17 +126,6 @@
       </div>
       <div class="card-body">
         
-          
-          <div class="day-row" data-day="Friday">
-            <div class="day-row-header">
-              <span class="day-label">Fri 25</span>
-              
-              <a class="book-btn" href="https://www.chronogolf.com/club/19744/widget?medium=widget&source=club#?date=2026-12-25&course_id=27983&nb_holes=18&affiliation_type_ids=147847,147847,147847,147847" target="_blank">Book</a>
-            </div>
-            
-              <div class="no-slots">No times available</div>
-            
-          </div>
           
           <div class="day-row" data-day="Saturday">
             <div class="day-row-header">
@@ -198,17 +185,6 @@
       </div>
       <div class="card-body">
         
-          
-          <div class="day-row" data-day="Friday">
-            <div class="day-row-header">
-              <span class="day-label">Fri 25</span>
-              
-              <a class="book-btn" href="https://www.chronogolf.com/club/4135/widget?medium=widget&source=club#?date=2026-12-25&course_id=4795&nb_holes=18&affiliation_type_ids=98170,98170,98170,98170" target="_blank">Book</a>
-            </div>
-            
-              <div class="no-slots">No times available</div>
-            
-          </div>
           
           <div class="day-row" data-day="Saturday">
             <div class="day-row-header">
@@ -277,17 +253,6 @@
       <div class="card-body">
         
           
-          <div class="day-row" data-day="Friday">
-            <div class="day-row-header">
-              <span class="day-label">Fri 25</span>
-              
-              <a class="book-btn" href="https://www.chronogolf.com/club/4163/widget?medium=widget&source=club#?date=2026-12-25&course_id=4835&nb_holes=18&affiliation_type_ids=98169,98169,98169,98169" target="_blank">Book</a>
-            </div>
-            
-              <div class="no-slots">No times available</div>
-            
-          </div>
-          
           <div class="day-row" data-day="Saturday">
             <div class="day-row-header">
               <span class="day-label">Sat 26</span>
@@ -344,17 +309,6 @@
       </div>
       <div class="card-body">
         
-          
-          <div class="day-row" data-day="Friday">
-            <div class="day-row-header">
-              <span class="day-label">Fri 25</span>
-              
-              <a class="book-btn" href="https://www.chronogolf.com/club/19871/widget?medium=widget&source=club#?date=2026-12-25&course_id=28341&nb_holes=18&affiliation_type_ids=153007,153007,153007,153007" target="_blank">Book</a>
-            </div>
-            
-              <div class="no-slots">No times available</div>
-            
-          </div>
           
           <div class="day-row" data-day="Saturday">
             <div class="day-row-header">
@@ -448,17 +402,6 @@
       <div class="card-body">
         
           
-          <div class="day-row" data-day="Friday">
-            <div class="day-row-header">
-              <span class="day-label">Fri 25</span>
-              <span class="stale-badge">Stale · 11:10 PM</span>
-              <a class="book-btn" href="https://parks.plantation.org/webtrac/web/search.html?module=GR&display=Detail" target="_blank">Book</a>
-            </div>
-            
-              <div class="no-slots">No times available</div>
-            
-          </div>
-          
           <div class="day-row" data-day="Saturday">
             <div class="day-row-header">
               <span class="day-label">Sat 26</span>
@@ -521,7 +464,7 @@
   <div id="empty-state-msg" style="display:none" class="empty-state">Select at least one day and time range to see available times.</div>
   <button id="theme-toggle">🌙</button>
   <script>
-    const updateTs = 1798260715;
+    const updateTs = 1798261281;
     function updateTime() {
       const diff = Math.floor(Date.now() / 1000) - updateTs;
       const mins = Math.floor(diff / 60);
