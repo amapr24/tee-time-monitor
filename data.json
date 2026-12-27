@@ -1,19 +1,136 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-26T23:51:32.200959-05:00",
+  "generatedAt": "2026-12-27T00:01:30.454870-05:00",
   "courses": [
     {
       "id": "miami-lakes",
       "days": [
         {
-          "date": "2026-12-26",
-          "slots": [],
-          "fetchedAt": "2026-12-26T23:50:29.417574-05:00"
-        },
-        {
           "date": "2026-12-27",
           "slots": [],
-          "fetchedAt": "2026-12-26T23:50:34.951208-05:00"
+          "fetchedAt": "2026-12-27T00:00:27.836625-05:00"
+        },
+        {
+          "date": "2027-01-01",
+          "slots": [
+            {
+              "time": "8:20 AM",
+              "holes": 18
+            },
+            {
+              "time": "8:30 AM",
+              "holes": 18
+            },
+            {
+              "time": "8:40 AM",
+              "holes": 18
+            },
+            {
+              "time": "8:50 AM",
+              "holes": 18
+            },
+            {
+              "time": "9:10 AM",
+              "holes": 18
+            },
+            {
+              "time": "9:20 AM",
+              "holes": 18
+            },
+            {
+              "time": "9:30 AM",
+              "holes": 18
+            },
+            {
+              "time": "9:40 AM",
+              "holes": 18
+            },
+            {
+              "time": "9:50 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:10 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:20 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:30 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:40 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:50 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:00 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:10 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:20 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:30 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:40 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:50 AM",
+              "holes": 18
+            },
+            {
+              "time": "12:10 PM",
+              "holes": 18
+            },
+            {
+              "time": "12:20 PM",
+              "holes": 18
+            },
+            {
+              "time": "12:30 PM",
+              "holes": 18
+            },
+            {
+              "time": "12:40 PM",
+              "holes": 18
+            },
+            {
+              "time": "12:50 PM",
+              "holes": 18
+            },
+            {
+              "time": "1:00 PM",
+              "holes": 18
+            },
+            {
+              "time": "1:10 PM",
+              "holes": 18
+            },
+            {
+              "time": "1:20 PM",
+              "holes": 18
+            },
+            {
+              "time": "1:30 PM",
+              "holes": 18
+            }
+          ],
+          "fetchedAt": "2026-12-27T00:00:32.369952-05:00"
         }
       ]
     },
@@ -21,17 +138,8 @@
       "id": "miami-beach",
       "days": [
         {
-          "date": "2026-12-26",
-          "slots": [],
-          "fetchedAt": "2026-12-26T23:50:30.619839-05:00"
-        },
-        {
           "date": "2026-12-27",
           "slots": [
-            {
-              "time": "11:56 AM",
-              "holes": 18
-            },
             {
               "time": "12:44 PM",
               "holes": 18
@@ -53,18 +161,107 @@
               "holes": 18
             }
           ],
-          "fetchedAt": "2026-12-26T23:50:34.857200-05:00"
+          "fetchedAt": "2026-12-27T00:00:28.023976-05:00"
+        },
+        {
+          "date": "2027-01-01",
+          "slots": [
+            {
+              "time": "9:40 AM",
+              "holes": 18
+            },
+            {
+              "time": "9:48 AM",
+              "holes": 18
+            },
+            {
+              "time": "9:56 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:04 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:12 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:20 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:44 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:52 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:00 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:08 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:24 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:48 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:56 AM",
+              "holes": 18
+            },
+            {
+              "time": "12:04 PM",
+              "holes": 18
+            },
+            {
+              "time": "12:12 PM",
+              "holes": 18
+            },
+            {
+              "time": "12:20 PM",
+              "holes": 18
+            },
+            {
+              "time": "12:28 PM",
+              "holes": 18
+            },
+            {
+              "time": "12:44 PM",
+              "holes": 18
+            },
+            {
+              "time": "12:52 PM",
+              "holes": 18
+            },
+            {
+              "time": "1:08 PM",
+              "holes": 18
+            },
+            {
+              "time": "1:16 PM",
+              "holes": 18
+            },
+            {
+              "time": "1:24 PM",
+              "holes": 18
+            }
+          ],
+          "fetchedAt": "2026-12-27T00:00:32.347705-05:00"
         }
       ]
     },
     {
       "id": "normandy-shores",
       "days": [
-        {
-          "date": "2026-12-26",
-          "slots": [],
-          "fetchedAt": "2026-12-26T23:50:29.239369-05:00"
-        },
         {
           "date": "2026-12-27",
           "slots": [
@@ -73,18 +270,151 @@
               "holes": 18
             }
           ],
-          "fetchedAt": "2026-12-26T23:50:33.351851-05:00"
+          "fetchedAt": "2026-12-27T00:00:27.807897-05:00"
+        },
+        {
+          "date": "2027-01-01",
+          "slots": [
+            {
+              "time": "8:12 AM",
+              "holes": 18
+            },
+            {
+              "time": "8:20 AM",
+              "holes": 18
+            },
+            {
+              "time": "8:36 AM",
+              "holes": 18
+            },
+            {
+              "time": "8:44 AM",
+              "holes": 18
+            },
+            {
+              "time": "8:52 AM",
+              "holes": 18
+            },
+            {
+              "time": "9:00 AM",
+              "holes": 18
+            },
+            {
+              "time": "9:08 AM",
+              "holes": 18
+            },
+            {
+              "time": "9:16 AM",
+              "holes": 18
+            },
+            {
+              "time": "9:32 AM",
+              "holes": 18
+            },
+            {
+              "time": "9:56 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:04 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:12 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:20 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:28 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:36 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:44 AM",
+              "holes": 18
+            },
+            {
+              "time": "10:52 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:08 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:24 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:32 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:40 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:48 AM",
+              "holes": 18
+            },
+            {
+              "time": "11:56 AM",
+              "holes": 18
+            },
+            {
+              "time": "12:04 PM",
+              "holes": 18
+            },
+            {
+              "time": "12:12 PM",
+              "holes": 18
+            },
+            {
+              "time": "12:20 PM",
+              "holes": 18
+            },
+            {
+              "time": "12:28 PM",
+              "holes": 18
+            },
+            {
+              "time": "12:36 PM",
+              "holes": 18
+            },
+            {
+              "time": "12:52 PM",
+              "holes": 18
+            },
+            {
+              "time": "1:00 PM",
+              "holes": 18
+            },
+            {
+              "time": "1:08 PM",
+              "holes": 18
+            },
+            {
+              "time": "1:16 PM",
+              "holes": 18
+            },
+            {
+              "time": "1:24 PM",
+              "holes": 18
+            }
+          ],
+          "fetchedAt": "2026-12-27T00:00:32.537525-05:00"
         }
       ]
     },
     {
       "id": "miami-shores",
       "days": [
-        {
-          "date": "2026-12-26",
-          "slots": [],
-          "fetchedAt": "2026-12-26T23:50:29.689419-05:00"
-        },
         {
           "date": "2026-12-27",
           "slots": [
@@ -109,19 +439,17 @@
               "holes": 18
             }
           ],
-          "fetchedAt": "2026-12-26T23:50:33.964234-05:00"
+          "fetchedAt": "2026-12-27T00:00:28.089663-05:00"
+        },
+        {
+          "date": "2027-01-01",
+          "slots": []
         }
       ]
     },
     {
       "id": "plantation-preserve",
       "days": [
-        {
-          "date": "2026-12-26",
-          "slots": [],
-          "fetchedAt": "2026-12-26T22:10:32.536190-05:00",
-          "stale": true
-        },
         {
           "date": "2026-12-27",
           "slots": [
@@ -134,7 +462,12 @@
               "holes": 18
             }
           ],
-          "fetchedAt": "2026-12-26T23:31:23.848488-05:00"
+          "fetchedAt": "2026-12-26T23:31:23.848488-05:00",
+          "stale": true
+        },
+        {
+          "date": "2027-01-01",
+          "slots": []
         }
       ]
     }
