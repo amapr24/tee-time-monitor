@@ -93,7 +93,7 @@
     <div class="sunset-box">☀️ SUNSET: 5:37 PM</div>
     <div class="header-status">
       <div style="margin-bottom:4px"><b>Automatically checked every 10–15 minutes</b></div>
-      <div>Last updated: <span id="time-ago">just now</span> (<span id="last-ts">9:31 AM ET, Sun Dec 27</span>)</div>
+      <div>Last updated: <span id="time-ago">just now</span> (<span id="last-ts">9:41 AM ET, Sun Dec 27</span>)</div>
     </div>
   </header>
   <div class="legend" id="time-filter-bar" aria-label="Time filters">
@@ -468,6 +468,11 @@
             
               <ul class="slots">
                 
+                <li class="slot--early slot--new">
+                  <span class="new-badge">NEW</span>
+                  8:20 AM
+                </li>
+                
                 <li class="slot--early ">
                   
                   8:36 AM
@@ -605,11 +610,6 @@
                 
                 <li class="slot--twilight ">
                   
-                  1:16 PM
-                </li>
-                
-                <li class="slot--twilight ">
-                  
                   1:24 PM
                 </li>
                 
@@ -681,11 +681,6 @@
             </div>
             
               <ul class="slots">
-                
-                <li class="slot--early ">
-                  
-                  8:09 AM
-                </li>
                 
                 <li class="slot--early ">
                   
@@ -810,6 +805,11 @@
                 <li class="slot--afternoon ">
                   
                   12:57 PM
+                </li>
+                
+                <li class="slot--early ">
+                  
+                  8:09 AM
                 </li>
                 
               </ul>
@@ -1023,7 +1023,7 @@
   <div id="empty-state-msg" style="display:none" class="empty-state">Select at least one day and time range to see available times.</div>
   <button id="theme-toggle">🌙</button>
   <script>
-    const updateTs = 1798381886;
+    const updateTs = 1798382485;
     function updateTime() {
       const diff = Math.floor(Date.now() / 1000) - updateTs;
       const mins = Math.floor(diff / 60);
